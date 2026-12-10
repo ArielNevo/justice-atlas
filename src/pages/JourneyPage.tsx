@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
-import { PopulationChip, SectionHead, ShareButton, SourceNote, TopicChip, UnitChip } from '../components/ui';
+import { Icon, PopulationChip, SectionHead, ShareButton, SourceNote, TopicChip, UnitChip } from '../components/ui';
+import { Breadcrumbs } from '../components/Depth';
 import { useAtlas } from '../lib/data';
 import { fmt, fmtPct, showValue } from '../lib/format';
 import { useDocTitle } from '../lib/hooks';
@@ -25,15 +26,16 @@ export default function JourneyPage() {
 
   return (
     <div className="wrap page">
-      <nav className="crumbs">
-        <Link to="/journeys">מסעות חיים</Link> <span aria-hidden>‹</span> <span>{j.name}</span>
-      </nav>
+      <Breadcrumbs items={[{ label: 'השפעה', to: '/#family-impact' }, { label: 'מסעות חיים', to: '/journeys' }, { label: j.name }]} />
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', alignItems: 'flex-start', margin: '10px 0 26px' }}>
         <div style={{ maxWidth: 780 }}>
           <div className="kicker">מסע חיים</div>
           <h1 style={{ marginTop: 8 }}>{j.name}</h1>
           <p className="lede" style={{ marginTop: 10 }}>
             {j.story}
+          </p>
+          <p className="disclaimer" role="note">
+            <Icon name="info" /> {idx.atlas.editorial.journeyDisclaimer}
           </p>
         </div>
         <ShareButton />

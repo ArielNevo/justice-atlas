@@ -164,6 +164,7 @@ export function SearchPalette({ onClose }: { onClose: () => void }) {
 
 export default function Layout({ children, onLock }: { children: ReactNode; onLock: () => void }) {
   const [open, setOpen] = useState(false);
+  const [agent, setAgent] = useState(false);
   const loc = useLocation();
   const { atlas } = useAtlas();
 
@@ -207,7 +208,10 @@ export default function Layout({ children, onLock }: { children: ReactNode; onLo
             <button type="button" className="icon-btn" onClick={() => setOpen(true)} aria-label="חיפוש (Ctrl+K)" title="חיפוש (Ctrl+K או /)">
               <Icon name="search" />
             </button>
-            <button type="button" className="icon-btn" onClick={onLock} aria-label="נעילה ויציאה" title="נעילה: האטלס יבקש את הקוד שוב">
+            <button type="button" className="icon-btn" onClick={() => setAgent(true)} aria-label="הסבר קולי קצר על האטלס" title="הסבר קולי קצר על האטלס">
+              <Icon name="mic" />
+            </button>
+            <button type="button" className="icon-btn" onClick={onLock} aria-label="יציאה ונעילה: האטלס יבקש את קוד הכניסה שוב" title="יציאה ונעילה: האטלס יבקש את קוד הכניסה שוב">
               <Icon name="lock" />
             </button>
           </div>
@@ -232,7 +236,7 @@ export default function Layout({ children, onLock }: { children: ReactNode; onLo
         </div>
       </footer>
       {open && <SearchPalette onClose={() => setOpen(false)} />}
-      <AgentWidget />
+      {agent && <AgentWidget onClose={() => setAgent(false)} />}
     </>
   );
 }

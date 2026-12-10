@@ -28,6 +28,9 @@ export interface Service {
   cr: YearMap<number>;
   change: number | null;
   hasData: boolean;
+  /** השם כפי שנמסר בכרטיסייה, כשמוצג שם קצר עריכתי */
+  nameOrig?: string;
+  editorialName?: boolean;
 }
 
 export interface IntlMetric {
@@ -125,6 +128,21 @@ export interface Unit {
   budget: UnitBudget | null;
   source: UnitSource | null;
   story?: { rights: string[]; guard: string; glyph: string };
+  /** "מה היחידה עושה" בשפה פשוטה. ניסוח עריכתי. */
+  summaryPlain: string | null;
+  keyTopics: string[];
+  highlight: Highlight | null;
+  /** תיקוני כתיב שנעשו בתצוגה, עם הטקסט המקורי */
+  textFixes: { field: string; from: string; to: string }[];
+}
+
+export interface Highlight {
+  rule: 'volume' | 'change' | 'digital' | 'staff';
+  ruleText: string;
+  service?: string;
+  value: number;
+  year: string;
+  digital?: number | null;
 }
 
 export interface Group {
@@ -180,11 +198,19 @@ export interface Link {
   source: string;
 }
 
+export type PerspectiveId = 'gov' | 'employee' | 'citizen' | 'research';
+
 export interface Insight {
   id: string;
   kicker: string;
+  /** כותרת פשוטה, עד 10 מילים, עם מספר אחד */
   title: string;
+  /** משפט אחד מתחת לכותרת */
   text: string;
+  detailLead?: string;
+  detail?: { label: string; unit?: string; value?: string }[];
+  figure: { value: number; shown: string; exact: string };
+  audience: PerspectiveId[];
   caveat: string;
   link: string;
   services?: string[];
@@ -230,6 +256,7 @@ export interface Atlas {
   units: Unit[];
   insights: Insight[];
   story: Story;
+  editorial: Editorial;
   ministry: {
     budget: {
       summary: { item: string; value: string }[];
@@ -317,4 +344,51 @@ export interface Story {
   org: OrgNode;
   managers: Manager[];
   cdo: { title: string; lead: string; pillars: CdoPillar[]; entries: CdoEntry[] };
+}
+
+/* ---------- שכבה עריכתית: מילון, נקודות מבט ומשפחות ---------- */
+
+export interface GlossaryTerm {
+  term: string;
+  definition: string;
+  also: string[];
+  plain?: string;
+}
+
+export interface Lens {
+  to: string;
+  q: string;
+  name: string;
+  mini?: string;
+}
+
+export interface Family {
+  id: 'structure' | 'impact' | 'performance';
+  name: string;
+  tagline: string;
+  q: string;
+  gate?: Lens;
+  lenses: Lens[];
+}
+
+export interface Perspective {
+  id: PerspectiveId;
+  name: string;
+  icon: string;
+  who: string;
+  question: string;
+  route: { to: string; label: string; why: string }[];
+  emphasis: string[];
+  hidden: string[];
+  tone: string;
+  staff: boolean;
+}
+
+export interface Editorial {
+  glossary: GlossaryTerm[];
+  synonyms: Record<string, string[]>;
+  families: Family[];
+  perspectives: Perspective[];
+  journeyGroups: { id: string; name: string; journeys: string[] }[];
+  journeyDisclaimer: string;
 }

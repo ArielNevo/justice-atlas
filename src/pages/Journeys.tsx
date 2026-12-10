@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { HowToRead, PageHead, PopulationChip, SectionHead, SourceNote } from '../components/ui';
+import { HowToRead, Icon, PageHead, PopulationChip, SectionHead, SourceNote } from '../components/ui';
 import { useAtlas } from '../lib/data';
 import { useDocTitle } from '../lib/hooks';
 import { Heatmap } from '../viz/Charts';
@@ -13,30 +13,55 @@ export default function Journeys() {
 
   return (
     <div className="wrap page">
-      <PageHead kicker="עדשת מסעות החיים" title="איפה משרד המשפטים פוגש אותי?" lede="רוב האנשים לא יודעים איזו יחידה במשרד עוסקת במה. הם יודעים מה קורה להם: קונים דירה, מאבדים אדם קרוב, נקלעים לחובות. כאן המשרד מסודר לפי אירועי החיים." />
+      <PageHead kicker="השפעה · מסעות חיים" title="איפה משרד המשפטים פוגש אותי?" lede="רוב האנשים לא יודעים איזו יחידה במשרד עוסקת במה. הם יודעים מה קורה להם: קונים דירה, מאבדים אדם קרוב, נקלעים לחובות. כאן המשרד מסודר לפי אירועי החיים." />
 
-      <div className="grid auto">
-        {atlas.journeys.map((j) => {
-          const u = new Set(j.steps.flatMap((s) => s.units));
-          return (
-            <Link key={j.id} to={'/journey/' + j.id} className="card" style={{ display: 'grid', gap: 10, alignContent: 'start' }}>
-              <h2 style={{ fontSize: '1.45rem' }}>{j.name}</h2>
-              <p className="small" style={{ margin: 0, color: 'var(--ink-2)' }}>
-                {j.story}
-              </p>
-              <ol style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 4 }}>
-                {j.steps.map((s, i) => (
-                  <li key={i} className="small" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                    <span style={{ width: 20, height: 20, borderRadius: 10, background: idx.group.get(idx.unit.get(s.units[0])?.group ?? '')?.color ?? '#999', color: '#fff', fontSize: '0.7rem', display: 'grid', placeItems: 'center', fontWeight: 800, flexShrink: 0 }}>{i + 1}</span>
-                    {s.title}
-                  </li>
-                ))}
-              </ol>
-              <div className="tiny muted">{u.size} יחידות לאורך המסע</div>
-            </Link>
-          );
-        })}
+      <p className="disclaimer" role="note">
+        <Icon name="info" /> {atlas.editorial.journeyDisclaimer}
+      </p>
+      <div className="journey-legend small muted" aria-label="מקרא">
+        <span className="jl-bar" aria-hidden>
+          {['legal', 'authorities', 'rights'].map((g) => (
+            <i key={g} style={{ background: idx.group.get(g)?.color }} />
+          ))}
+        </span>
+        כל קטע בפס הוא צעד במסע, והצבע שלו הוא הקבוצה הארגונית של היחידה שמובילה את הצעד.
       </div>
+
+      {atlas.editorial.journeyGroups.map((g) => (
+        <section key={g.id} className="journey-group" aria-labelledby={'jg-' + g.id}>
+          <h2 id={'jg-' + g.id} className="jg-title">{g.name}</h2>
+          <div className="jg-grid">
+            {g.journeys.map((jid) => {
+              const j = idx.journey.get(jid);
+              if (!j) return null;
+              const u = new Set(j.steps.flatMap((s) => s.units));
+              return (
+                <Link key={j.id} to={'/journey/' + j.id} className="card journey-card">
+                  <h3>{j.name}</h3>
+                  <p className="small">{j.story}</p>
+                  <div className="jbar" aria-hidden>
+                    {j.steps.map((s, i) => {
+                      const grp = idx.group.get(idx.unit.get(s.units[0])?.group ?? '');
+                      return <span key={i} title={`צעד ${i + 1}: ${s.title} · ${grp?.name ?? ''}`} style={{ background: grp?.color ?? '#ccc' }} />;
+                    })}
+                  </div>
+                  <ol className="jsteps">
+                    {j.steps.map((s, i) => (
+                      <li key={i} className="small">
+                        <span className="n" style={{ background: idx.group.get(idx.unit.get(s.units[0])?.group ?? '')?.color ?? '#999' }}>{i + 1}</span>
+                        {s.title}
+                      </li>
+                    ))}
+                  </ol>
+                  <div className="tiny muted">
+                    {j.steps.length} צעדים · {u.size} יחידות
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      ))}
 
       <section className="section">
         <SectionHead title="מי מלווה את המסעות" sub="בכמה צעדים בכל מסע משתתפת כל יחידה. יחידה שמופיעה בהרבה מסעות היא צומת מרכזי בחיי הציבור." />

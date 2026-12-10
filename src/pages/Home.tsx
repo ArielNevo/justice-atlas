@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { SectionHead, Stat } from '../components/ui';
+import { Icon, SectionHead, Stat } from '../components/ui';
 import { useAtlas } from '../lib/data';
 import { fmt } from '../lib/format';
 import { useDocTitle } from '../lib/hooks';
@@ -8,6 +8,8 @@ import Network from '../viz/Network';
 import { unitTopicNetwork } from '../viz/networks';
 import MiniViz from '../viz/MiniViz';
 import Art, { AI_ART_NOTE } from '../components/Art';
+import { Info, InsightCard, Term } from '../components/Depth';
+import { big, millions } from '../lib/hebrew';
 
 const LENS_CARDS = [
   { to: '/overview', title: 'מבט־על', q: 'ממה מורכב המשרד?', text: 'קבוצות היחידות, כוח האדם, התקציב והיעדים בתמונה אחת.', mini: 'treemap' },
@@ -34,6 +36,7 @@ export default function Home() {
   const net = useMemo(() => unitTopicNetwork(idx, 1), [idx]);
   const t = atlas.totals;
   const gross = atlas.ministry.budget.summary.find((s) => s.item === 'תקציב ברוטו')?.value;
+  const tasksUnits = atlas.units.filter((u) => (u.doc?.tasks.length ?? 0) > 0).length;
 
   return (
     <>
@@ -45,7 +48,7 @@ export default function Home() {
           <div className="fade-in">
             <div className="kicker">Justice Atlas</div>
             <h1 style={{ marginTop: 12 }}>משרד המשפטים בנתונים</h1>
-            <p className="lede">גלו את העשייה המשפטית בישראל דרך נתונים, אנשים, נושאים ומסעות חיים</p>
+            <p className="lede">מה משרד המשפטים עושה, ממי הוא בנוי, ואיפה הוא פוגש אתכם</p>
             <div className="hero-cta">
               <Link to="/rights" className="btn primary" style={{ padding: '12px 22px', fontSize: '1.02rem' }}>
                 התחילו בסיפור הזכויות
@@ -54,25 +57,29 @@ export default function Home() {
                 לכל היחידות
               </Link>
             </div>
-            <p className="small" style={{ color: 'rgba(255,255,255,0.6)', marginTop: 26 }}>
+            <p className="small desktop-only" style={{ color: 'rgba(255,255,255,0.6)', marginTop: 26 }}>
               טיפ: לחצו <kbd style={{ background: 'rgba(255,255,255,0.12)', borderRadius: 4, padding: '0 6px' }}>/</kbd> כדי לחפש כל יחידה, שירות או נושא.
             </p>
           </div>
           <div className="hero-viz">
             <Network nodes={net.nodes} links={net.links} height={520} dark labels="big" bigThreshold={12} strength={-70} ariaLabel="רשת היחידות והנושאים של משרד המשפטים" />
-            <div className="hero-caption">עיגול מלא הוא יחידה, וגודלו לפי מספר העובדים בפועל. טבעת היא נושא. העבירו את העכבר כדי לראות קשרים, ולחצו כדי לפתוח.</div>
+            <div className="hero-legend" aria-label="מקרא">
+              <span><svg width="14" height="14" aria-hidden><circle cx="7" cy="7" r="6" fill="#7fb3e6" /></svg> יחידה (גודל לפי עובדים)</span>
+              <span><svg width="14" height="14" aria-hidden><circle cx="7" cy="7" r="5" fill="none" stroke="#f0b35a" strokeWidth="2" /></svg> נושא</span>
+              <span className="desktop-only">מעבר עכבר: קשרים · לחיצה: פתיחה</span>
+            </div>
           </div>
         </div>
       </section>
 
       <section className="stats-band">
-        <div className="wrap grid g3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))' }}>
-          <Stat value={fmt(t.units, 0)} label="יחידות במפה" meta={`${t.unitsWithCard} מהן מילאו כרטיסייה · מיפוי 2026`} />
-          <Stat value={fmt(t.staffActual, 0)} label="עובדים בפועל" meta={`ב-${t.staffActualUnits} יחידות שדיווחו · כרטיסיות 2026`} />
-          <Stat value={fmt(t.services, 0)} label="שירותים מתועדים" meta={`${t.servicesWithData} עם נתוני היקף · 2024–2025`} />
-          <Stat value={gross ? <>{gross}<span style={{ fontSize: '0.5em' }}> מ׳ ₪</span></> : '—'} label="תקציב ברוטו מוצע" meta="סעיף 08 כולו, כולל בתי המשפט · הצעת 2026" />
-          <Stat value={fmt(t.tasks2026, 0)} label="משימות בתכנית 2026" meta="מסמך הידע המרכז" />
-          <Stat value={fmt(t.journeys, 0)} label="מסעות חיים" meta={`${t.topics} נושאים · מיפוי עריכתי`} />
+        <div className="wrap grid g3 stats-grid">
+          <Stat value={fmt(t.units, 0)} label="יחידות במשרד" meta={`${t.unitsWithCard} מתוך ${t.units} מילאו כרטיסייה · מיפוי 2026`} />
+          <Stat value={fmt(t.staffActual, 0)} label={<Term t="מצבה">עובדים בפועל</Term>} meta={`ב-${t.staffActualUnits} מתוך ${t.units} יחידות שדיווחו · 1.7.2026`} />
+          <Stat value={fmt(t.services, 0)} label="שירותים מתועדים" meta={`${t.servicesWithData} מתוך ${t.services} עם נתוני היקף · 2024–2025`} />
+          <Stat value={<span title={gross ? `${gross} מיליון ₪` : undefined}>{big(millions(gross))} ₪</span>} label={<Term t="סעיף 08">תקציב סעיף 08 (כולל בתי המשפט)</Term>} meta="ברוטו, הצעת התקציב ל-2026" />
+          <Stat value={fmt(t.tasks2026, 0)} label="משימות בתוכנית העבודה ל-2026" meta={<>ב-{tasksUnits} יחידות <Info>המקור: מסמך הידע המרכז של יחידת ה-CDO, פרק משימות 2026 לכל יחידה.</Info></>} />
+          <Stat value={fmt(t.journeys, 0)} label="מסעות חיים" meta={<>מיפוי עריכתי <Info>מסע חיים הוא רצף צעדים שבו אדם פוגש יחידות של המשרד. המיפוי נבנה לאטלס, והוא אינו ייעוץ משפטי.</Info></>} />
         </div>
       </section>
 
@@ -107,15 +114,10 @@ export default function Home() {
         </section>
 
         <section className="section">
-          <SectionHead title="גלו משהו שלא ידעתם" sub="תובנות שחושבו אוטומטית מתוך הכרטיסיות. לכל תובנה יש הסתייגות, וקישור לנתון עצמו." />
-          <div className="grid auto">
+          <SectionHead title="גלו משהו שלא ידעתם" sub="תובנות שחושבו אוטומטית מתוך הכרטיסיות. ההסתייגות נמצאת מאחורי ה-ⓘ." />
+          <div className="insights-grid">
             {atlas.insights.map((i) => (
-              <Link key={i.id} to={i.link} className="card insight">
-                <div className="kick">{i.kicker}</div>
-                <h3>{i.title}</h3>
-                <p>{i.text}</p>
-                <div className="caveat">{i.caveat}</div>
-              </Link>
+              <InsightCard key={i.id} i={i} />
             ))}
           </div>
         </section>
@@ -146,21 +148,10 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="section">
-          <div className="card pad-l" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 24, alignItems: 'center' }}>
-            <div>
-              <div className="kicker">נתונים ומקורות</div>
-              <h2 style={{ marginTop: 8 }}>כל מספר מגיע עם המקור שלו</h2>
-            </div>
-            <div className="small">
-              <p>
-                האטלס בנוי מ-{atlas.meta.cardsCount} כרטיסיות "הערכת מצב יחידה" שהיחידות מילאו, וממסמך הידע המרכז של יחידת ה-CDO. מה שמופיע בכרטיסייה מוצג כפי שנמסר. ערך שלא מולא מסומן כ"לא דווח", ולא כאפס.
-              </p>
-              <p style={{ margin: 0 }}>
-                הנושאים, האוכלוסיות, הערכים והמסעות הם שכבה עריכתית שנבנתה לאטלס, והיא מסומנת ככזו. <Link to="/data">פרטים על השיטה, השלמות והפערים</Link>
-              </p>
-            </div>
-          </div>
+        <section className="section sources-line">
+          <p>
+            <Icon name="source" /> כל מספר מגיע מכרטיסיות היחידות, עם מקור. ערך חסר מסומן "לא דווח", ולא אפס. <Link to="/data">איך נבנה האטלס</Link>
+          </p>
         </section>
       </div>
     </>

@@ -13,14 +13,14 @@ const SUGGESTIONS = [
   { to: '/rights#map', label: 'מפת המשרד בזום' },
   { to: '/people', label: 'האנשים' },
   { to: '/data-ai', label: 'נתונים ובינה מלאכותית' },
-  { to: '/time', label: 'מה השתנה' },
 ];
 
-/** "סוכן" קולי: אריאל מציג את האטלס בסרטון קצר, עם כתוביות, טבעת שמגיבה לקול והצעות לאן ללכת */
-export default function AgentWidget() {
+/** "סוכן" קולי: אריאל מציג את האטלס בסרטון קצר, עם כתוביות, טבעת שמגיבה לקול והצעות לאן ללכת.
+ *  נפתח מתפריט "איך משתמשים" או ממסך הפתיחה. אין כפתור צף, ואין השמעה אוטומטית. */
+export default function AgentWidget({ onClose, embedded = false }: { onClose?: () => void; embedded?: boolean }) {
   const idx = useAtlas();
   const ariel = idx.atlas.story.managers.find((m) => m.orgId === 'cdo');
-  const [open, setOpen] = useState(false);
+  const open = true;
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const [t, setT] = useState(0);
@@ -84,8 +84,14 @@ export default function AgentWidget() {
 
   const close = () => {
     mediaRef.current?.pause();
-    setOpen(false);
+    onClose?.();
   };
+  useEffect(() => {
+    if (embedded) return;
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && close();
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  });
 
   const cue = cues.find((c) => t >= c.start && t < c.end);
   const common = {
@@ -106,17 +112,8 @@ export default function AgentWidget() {
   const useAudio = open && (!videoOk || video === null);
   const audio = useVault(useAudio ? 'agent/narration.mp3' : null);
 
-  if (!open)
-    return (
-      <button type="button" className="agent-fab" onClick={() => setOpen(true)} aria-label="פתיחת ההסבר הקולי של אריאל נבו על האטלס">
-        <span className="pulse" aria-hidden />
-        {poster ? <img src={poster} alt="" /> : <Icon name="mic" />}
-        <span>הכירו את האטלס</span>
-      </button>
-    );
-
   return (
-    <div className="agent-panel" role="dialog" aria-label="הסבר קולי על האטלס">
+    <div className={embedded ? 'agent-panel embedded' : 'agent-panel'} role={embedded ? 'region' : 'dialog'} aria-label="הסבר קולי על האטלס, בקולו של ד״ר אריאל נבו">
       <div className="agent-stage">
         {videoOk && typeof video === 'string' ? (
           <video
@@ -134,7 +131,7 @@ export default function AgentWidget() {
           </video>
         ) : (
           <>
-            {poster && <img src={poster} alt="דיוקן מצויר של אריאל נבו" />}
+            {poster && <img src={poster} alt="ד״ר אריאל נבו, מנהל נתונים ובינה מלאכותית במשרד המשפטים (דיוקן מצויר)" />}
             {typeof audio === 'string' && <audio
               ref={(el) => {
                 mediaRef.current = el;
@@ -146,9 +143,11 @@ export default function AgentWidget() {
         )}
         <div className="agent-ring" ref={ringRef} aria-hidden />
         <span className="agent-label">אווטאר מונפש בבינה מלאכותית</span>
-        <button type="button" className="agent-close" onClick={close} aria-label="סגירה">
-          <Icon name="close" />
-        </button>
+        {onClose && (
+          <button type="button" className="agent-close" onClick={close} aria-label="סגירת ההסבר הקולי">
+            <Icon name="close" />
+          </button>
+        )}
         {(cue || !playing) && (
           <div className="agent-caption" aria-live="polite">
             {cue ? cue.text : t > 0 ? 'רוצים לשמוע שוב? לחצו על "השמעה".' : 'שלום! לחצו על "השמעה" ואספר בדקה מה יש כאן ואיך כדאי להתחיל.'}

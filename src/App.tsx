@@ -5,6 +5,7 @@ import Gate from './components/Gate';
 import Layout from './components/Layout';
 import { forgetCode } from './lib/crypto';
 import { DataProvider } from './lib/data';
+import { PerspectiveProvider } from './lib/perspective';
 import type { Atlas } from './lib/types';
 import Home from './pages/Home';
 import Overview from './pages/Overview';
@@ -44,6 +45,7 @@ export default function App() {
 
   return (
     <DataProvider atlas={atlas}>
+      <PerspectiveProvider>
       <HashRouter>
         <Layout onLock={lock}>
           <Guarded>
@@ -71,6 +73,7 @@ export default function App() {
           </Guarded>
         </Layout>
       </HashRouter>
+      </PerspectiveProvider>
     </DataProvider>
   );
 }

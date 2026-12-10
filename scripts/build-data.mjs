@@ -14,6 +14,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as T from '../data/taxonomy/taxonomy.mjs';
 import * as ST from '../data/taxonomy/story.mjs';
+import * as E from '../data/taxonomy/editorial.mjs';
+import { bi, big, pct0 } from './hebrew.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const extracted = JSON.parse(readFileSync(join(ROOT, 'data/build/extracted.json'), 'utf8'));
@@ -265,6 +267,44 @@ const journeys = T.JOURNEYS.map((j) => ({
 }));
 for (const l of T.LINKS) [l.a, l.b].forEach((x) => unitIds.has(x) || warn.push(`קשר עם יחידה לא מוכרת: ${x}`));
 
+// ─────────────────────────────────────────────── editorial display layer
+// תיקוני כתיב בתצוגה (השם הרשמי "הסנגוריה", "ועדת" בתחילת שם). המקור נשמר ב-textFixes ומוצג בשכבת "לחקור".
+const SKIP_KEYS = new Set(['source', 'cardName', 'id', 'unit', 'richText']);
+const fixText = (t) => E.SPELLING.reduce((x, [re, to]) => x.replace(re, to), t);
+function fixDeep(obj, path, log) {
+  for (const [k, v] of Object.entries(obj)) {
+    if (SKIP_KEYS.has(k) || v == null) continue;
+    const p = path ? `${path}.${k}` : k;
+    if (typeof v === 'string') {
+      const f = fixText(v);
+      if (f !== v) { log.push({ field: p, from: v, to: f }); obj[k] = f; }
+    } else if (typeof v === 'object') fixDeep(v, p, log);
+  }
+}
+for (const u of units) {
+  const log = [];
+  for (const s of u.services) {
+    const disp = E.DISPLAY_NAMES[s.id];
+    if (disp) { s.nameOrig = s.name; s.name = disp; s.editorialName = true; }
+  }
+  fixDeep(u, '', log);
+  u.textFixes = log;
+  u.summaryPlain = E.SUMMARY_PLAIN[u.id] || null;
+  u.keyTopics = u.topics.slice(0, 3);
+  // המספר המעניין: היקף גדול ביותר, אחר כך השינוי החד ביותר, אחר כך 100% דיגיטל, ולבסוף כוח אדם
+  const vol = u.services.filter((s) => s.kind === 'activity' && s.metrics.opened?.['2025']?.status === 'num' && !s.metrics.opened['2025'].pct)
+    .sort((a, b) => b.metrics.opened['2025'].v - a.metrics.opened['2025'].v)[0];
+  const chg = u.services.filter((s) => s.kind === 'activity' && s.change != null && s.metrics.opened['2024'].v >= 200)
+    .sort((a, b) => Math.abs(b.change) - Math.abs(a.change))[0];
+  const dig = u.services.find((s) => s.metrics.digital?.['2025']?.v === 100);
+  if (vol) u.highlight = { rule: 'volume', ruleText: 'השירות עם ההיקף הגדול ביותר שהיחידה דיווחה ל-2025', service: vol.id, value: vol.metrics.opened['2025'].v, year: '2025', digital: vol.metrics.digital?.['2025']?.v ?? null };
+  else if (chg) u.highlight = { rule: 'change', ruleText: 'השינוי החד ביותר בין 2024 ל-2025 (שירות עם 200 פעולות ומעלה)', service: chg.id, value: chg.change, year: '2025' };
+  else if (dig) u.highlight = { rule: 'digital', ruleText: 'שירות שכל הפניות אליו ב-2025 הגיעו בערוץ דיגיטלי', service: dig.id, value: 100, year: '2025' };
+  else if (u.staff.actual != null) u.highlight = { rule: 'staff', ruleText: 'אין ליחידה נתוני היקף שירות, ולכן מוצג כוח האדם', value: u.staff.actual, year: '2026' };
+  else u.highlight = null;
+}
+for (const g of T.GROUPS) g.name = fixText(g.name);
+
 // ─────────────────────────────────────────────── aggregates & insights
 const withCard = units.filter((u) => u.hasCard);
 const allServices = units.flatMap((u) => u.services);
@@ -284,66 +324,89 @@ const digitalFull = allServices.filter((s) => s.metrics.digital?.['2025']?.v ===
 
 const fmt = (n) => (n == null ? '' : Number(n).toLocaleString('he-IL', { maximumFractionDigits: 1 }));
 const uname = (id) => unitById.get(id).short;
+// כל תובנה: כותרת פשוטה (עד 10 מילים) עם מספר אחד, משפט אחד, ופירוט לשכבת "להעמיק". figure הוא המספר שבכותרת, לבדיקה האוטומטית.
 const insights = [];
-if (biggest[0]) insights.push({
+const ins = (o) => insights.push({ ...o, audience: E.INSIGHT_AUDIENCE[o.id] || ['gov', 'employee', 'citizen', 'research'] });
+if (biggest[0]) ins({
   id: 'biggest', kicker: 'השירות בהיקף הגדול ביותר',
-  title: `${fmt(biggest[0].metrics.opened['2025'].v)} פעולות של "${biggest[0].name}" ב-2025`,
-  text: `${uname(biggest[0].unit)} מדווחת על ההיקף השנתי הגדול ביותר מבין כל השירותים בכרטיסיות. אחריה: ${biggest.slice(1, 4).map((s) => `${s.name} (${uname(s.unit)}, ${fmt(s.metrics.opened['2025'].v)})`).join('; ')}.`,
+  title: `${biggest[0].name}: ${big(biggest[0].metrics.opened['2025'].v)} ב-2025`,
+  text: `ההיקף השנתי הגדול ביותר מבין כל השירותים בכרטיסיות, ${bi(uname(biggest[0].unit))}.`,
+  detail: biggest.slice(1, 4).map((s) => ({ label: s.name, unit: s.unit, value: fmt(s.metrics.opened['2025'].v) })),
+  detailLead: 'אחריו:',
+  figure: { value: biggest[0].metrics.opened['2025'].v, shown: big(biggest[0].metrics.opened['2025'].v), exact: fmt(biggest[0].metrics.opened['2025'].v) },
   caveat: 'כל יחידה סופרת "פעולה" אחרת, ולכן אין לחבר את המספרים לסך אחד.',
   link: `/unit/${biggest[0].unit}`, services: biggest.slice(0, 6).map((s) => s.id),
 });
-if (growth[0]) insights.push({
+if (growth[0]) ins({
   id: 'growth', kicker: 'הצמיחה המהירה ביותר',
-  title: `"${growth[0].name}" גדל ב-${fmt(growth[0].change)}% בשנה`,
-  text: `ב${uname(growth[0].unit)}: מ-${fmt(growth[0].metrics.opened['2024'].v)} ב-2024 ל-${fmt(growth[0].metrics.opened['2025'].v)} ב-2025. גם ${growth.slice(1, 3).map((s) => `${s.name} (${uname(s.unit)}, ${s.change > 0 ? '+' : ''}${fmt(s.change)}%)`).join(' ו')} צמחו בחדות.`,
+  title: `${growth[0].name}: עלייה של ${pct0(growth[0].change)}`,
+  text: `${bi(uname(growth[0].unit))}: מ-${fmt(growth[0].metrics.opened['2024'].v)} ב-2024 ל-${fmt(growth[0].metrics.opened['2025'].v)} ב-2025.`,
+  detail: growth.slice(1, 3).map((s) => ({ label: s.name, unit: s.unit, value: `${s.change > 0 ? '+' : ''}${fmt(s.change)}%` })),
+  detailLead: 'צמחו בחדות גם:',
+  figure: { value: growth[0].change, shown: pct0(growth[0].change), exact: `${fmt(growth[0].change)}%` },
   caveat: 'השוואה בין שתי שנים בלבד. שינוי חד יכול לנבוע גם משינוי בהגדרה או באופן הספירה.',
   link: '/time', services: growth.slice(0, 5).map((s) => s.id),
 });
 const decline = [...changers].sort((a, b) => a.change - b.change);
-if (decline[0] && decline[0].change < 0) insights.push({
+if (decline[0] && decline[0].change < 0) ins({
   id: 'decline', kicker: 'הירידה החדה ביותר',
-  title: `"${decline[0].name}" ירד ב-${fmt(Math.abs(decline[0].change))}%`,
-  text: `ב${uname(decline[0].unit)}: מ-${fmt(decline[0].metrics.opened['2024'].v)} ל-${fmt(decline[0].metrics.opened['2025'].v)}. הסבר אפשרי מופיע לעתים בהערות היחידה בכרטיסייה.`,
-  caveat: 'ירידה בהיקף אינה בהכרח שלילית; היא יכולה לשקף שינוי בביקוש או בדרך הספירה.',
+  title: `${decline[0].name}: ירידה של ${pct0(Math.abs(decline[0].change))}`,
+  text: `${bi(uname(decline[0].unit))}: מ-${fmt(decline[0].metrics.opened['2024'].v)} ב-2024 ל-${fmt(decline[0].metrics.opened['2025'].v)} ב-2025.`,
+  detail: [{ label: 'שם השירות בכרטיסייה', value: decline[0].nameOrig || decline[0].name }],
+  figure: { value: Math.abs(decline[0].change), shown: pct0(Math.abs(decline[0].change)), exact: `${fmt(Math.abs(decline[0].change))}%` },
+  caveat: 'ירידה בהיקף אינה בהכרח שלילית: היא יכולה לשקף שינוי בביקוש או בדרך הספירה. הסבר אפשרי מופיע לעתים בהערות היחידה.',
   link: `/unit/${decline[0].unit}`, services: decline.slice(0, 4).map((s) => s.id),
 });
 const crHigh = crServices.filter((s) => s.cr['2025'] > 100).sort((a, b) => b.cr['2025'] - a.cr['2025']);
-if (crHigh.length) insights.push({
+if (crHigh.length) ins({
   id: 'clearance', kicker: 'שירותים שמצמצמים מלאי',
-  title: `${crHigh.length} שירותים סגרו ב-2025 יותר תיקים משנפתחו`,
-  text: `שיעור סגירה (Clearance Rate) מעל 100% פירושו שהמלאי קטן. בראש הרשימה: ${crHigh.slice(0, 3).map((s) => `${s.name} ב${uname(s.unit)} (${fmt(s.cr['2025'])}%)`).join('; ')}.`,
-  caveat: 'שיעור הסגירה מחושב רק כשהיחידה דיווחה גם על תיקים שנפתחו וגם על תיקים שנסגרו באותה שנה.',
+  title: `${crHigh.length} שירותים צמצמו את המלאי ב-2025`,
+  text: 'הם סגרו יותר תיקים מאלה שנפתחו באותה שנה.',
+  detail: crHigh.slice(0, 3).map((s) => ({ label: s.name, unit: s.unit, value: `${fmt(s.cr['2025'])}%` })),
+  detailLead: 'שיעור הסגירה הגבוה ביותר:',
+  figure: { value: crHigh.length, shown: String(crHigh.length), exact: String(crHigh.length) },
+  caveat: 'שיעור סגירה (Clearance Rate) מחושב רק כשהיחידה דיווחה גם על תיקים שנפתחו וגם על תיקים שנסגרו באותה שנה, ורק לשירותים עם 100 תיקים ומעלה.',
   link: '/activity', services: crHigh.slice(0, 6).map((s) => s.id),
 });
-if (vacancy[0]) insights.push({
+if (vacancy[0]) ins({
   id: 'vacancy', kicker: 'תקנים לא מאוישים',
-  title: `ב${vacancy[0].short} ${fmt(vacancy[0].staff.vacancyRate)}% מהתקנים לא מאוישים`,
-  text: `בכלל היחידות שדיווחו תקן ומצבה ל-2026: ${fmt(staffStandard - staffActualPaired)} תקנים לא מאוישים מתוך ${fmt(staffStandard)} (${fmt(((staffStandard - staffActualPaired) / staffStandard) * 100)}%). שיעורים גבוהים גם ב${vacancy.slice(1, 4).map((u) => `${u.short} (${fmt(u.staff.vacancyRate)}%)`).join(', ')}.`,
+  title: `${vacancy[0].short}: ${pct0(vacancy[0].staff.vacancyRate)} מהתקנים לא מאוישים`,
+  text: `השיעור הגבוה ביותר ביחידות עם 10 תקנים ומעלה. בכל היחידות שדיווחו: ${fmt(staffStandard - staffActualPaired)} תקנים לא מאוישים מתוך ${fmt(staffStandard)}.`,
+  detail: vacancy.slice(1, 4).map((u) => ({ label: u.short, unit: u.id, value: `${fmt(u.staff.vacancyRate)}%` })),
+  detailLead: 'שיעורים גבוהים גם:',
+  figure: { value: vacancy[0].staff.vacancyRate, shown: pct0(vacancy[0].staff.vacancyRate), exact: `${fmt(vacancy[0].staff.vacancyRate)}%` },
   caveat: 'נתוני כוח אדם נכונים ל-1.7.2026 לפי דיווח היחידות. ביחידות עם פחות מ-10 תקנים השיעור לא נכלל בדירוג.',
   link: '/units?metric=vacancyRate', units: vacancy.slice(0, 6).map((u) => u.id),
 });
-if (digitalFull.length) insights.push({
+if (digitalFull.length) ins({
   id: 'digital', kicker: 'דיגיטל מלא',
-  title: `${digitalFull.length} שירותים מדווחים על 100% פניות בערוץ דיגיטלי`,
-  text: `ביניהם ${digitalFull.slice(0, 4).map((s) => `${s.name} (${uname(s.unit)})`).join(', ')}.`,
+  title: `${digitalFull.length} שירותים פועלים במלואם בדיגיטל`,
+  text: 'כל הפניות אליהם ב-2025 הגיעו בערוץ מקוון, לפי דיווח היחידות.',
+  detail: digitalFull.slice(0, 4).map((s) => ({ label: s.name, unit: s.unit })),
+  detailLead: 'ביניהם:',
+  figure: { value: digitalFull.length, shown: String(digitalFull.length), exact: String(digitalFull.length) },
   caveat: 'אחוז הדיגיטל מדווח על ידי היחידות, וכל יחידה מגדירה ערוץ דיגיטלי לפי השירות שלה.',
   link: '/activity?metric=digital', services: digitalFull.map((s) => s.id),
 });
-// cross-unit topic insight
 const rightsUnits = units.filter((u) => u.topics.includes('human-rights') || u.values.includes('individual-rights'));
-insights.push({
+ins({
   id: 'rights', kicker: 'זכויות הפרט',
-  title: `${rightsUnits.length} יחידות עוסקות בהיבטים שונים של זכויות הפרט`,
-  text: `מהסניגוריה ועד רשם הזוגיות, מהרשות להגנת הפרטיות ועד האפוטרופוס הכללי. רובן נמצאות בקבוצות ארגוניות שונות, וזה בדיוק מה שהתרשים הארגוני לא מראה.`,
+  title: `${rightsUnits.length} יחידות שומרות על זכויות הפרט`,
+  text: 'רובן בקבוצות ארגוניות שונות, וזה בדיוק מה שהתרשים הארגוני לא מראה.',
+  detail: [{ label: 'מהסנגוריה ועד רשם הזוגיות, מהרשות להגנת הפרטיות ועד האפוטרופוס הכללי.' }],
+  figure: { value: rightsUnits.length, shown: String(rightsUnits.length), exact: String(rightsUnits.length) },
   caveat: 'השיוך לנושאים ולערכים הוא סיווג עריכתי של Justice Atlas, לפי ייעוד היחידה והשירותים שדיווחה.',
   link: '/topic/human-rights', units: rightsUnits.map((u) => u.id),
 });
+for (const g of E.JOURNEY_GROUPS) g.journeys.forEach((j) => journeys.some((x) => x.id === j) || warn.push(`מסע לא מוכר בקבוצה: ${j}`));
+if (E.JOURNEY_GROUPS.flatMap((g) => g.journeys).length !== journeys.length) warn.push('לא כל המסעות שויכו לקבוצת תחום חיים');
 const journeyUnits = new Set(journeys.flatMap((j) => j.steps.flatMap((s) => s.units)));
-insights.push({
+ins({
   id: 'journeys', kicker: 'מסעות חיים',
-  title: `${journeyUnits.size} יחידות מלוות אנשים ב-${journeys.length} אירועי חיים`,
-  text: 'רכישת דירה, הקמת עסק, אובדן בן משפחה, משבר כלכלי ועוד. בכל מסע אפשר לראות אילו יחידות מעורבות ובאיזה היקף הן פועלות.',
-  caveat: 'המסעות ממחישים מעורבות של יחידות ואינם הנחיה משפטית פרטנית.',
+  title: `${journeyUnits.size} יחידות מלוות ${journeys.length} אירועי חיים`,
+  text: 'רכישת דירה, הקמת עסק, אובדן בן משפחה, משבר כלכלי ועוד.',
+  figure: { value: journeyUnits.size, shown: String(journeyUnits.size), exact: String(journeyUnits.size) },
+  caveat: 'המסעות ממחישים מעורבות של יחידות ואינם ייעוץ משפטי.',
   link: '/journeys',
 });
 
@@ -469,6 +532,14 @@ const atlas = {
   units,
   insights,
   story,
+  editorial: {
+    glossary: E.GLOSSARY,
+    synonyms: E.SYNONYMS,
+    families: E.FAMILIES,
+    perspectives: E.PERSPECTIVES,
+    journeyGroups: E.JOURNEY_GROUPS,
+    journeyDisclaimer: E.JOURNEY_DISCLAIMER,
+  },
   ministry: {
     budget: doc?.budget || null,
     goals: doc?.goals || [],
@@ -501,7 +572,17 @@ function readCode() {
 
 const code = readCode();
 const ITER = 310000;
-const salt = crypto.getRandomValues(new Uint8Array(16));
+// מלח קבוע לכל האתר (נשמר ב-.env.local), כדי שהמפתח יהיה יציב ושקבצי הכספת לא ישתנו בכל בנייה
+function readSalt() {
+  const envPath = join(ROOT, '.env.local');
+  const env = existsSync(envPath) ? readFileSync(envPath, 'utf8') : '';
+  const m = env.match(/^ATLAS_SALT=(.+)$/m);
+  if (m) return new Uint8Array(Buffer.from(m[1].trim(), 'base64'));
+  const s = crypto.getRandomValues(new Uint8Array(16));
+  writeFileSync(envPath, env.replace(/\n?$/, '\n') + `ATLAS_SALT=${Buffer.from(s).toString('base64')}\n`);
+  return s;
+}
+const salt = readSalt();
 const iv = crypto.getRandomValues(new Uint8Array(12));
 const baseKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(code.normalize('NFKC').toUpperCase()), 'PBKDF2', false, ['deriveKey']);
 const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: ITER, hash: 'SHA-256' }, baseKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
@@ -515,19 +596,25 @@ writeFileSync(join(ROOT, 'public/data/atlas.enc.json'), JSON.stringify({ v: 1, k
 // המקור הגלוי נשמר ב-data/media (מחוץ לגיט), והמוצפן ב-public/vault.
 const MEDIA = join(ROOT, 'data/media');
 const VAULT = join(ROOT, 'public/vault');
-rmSync(VAULT, { recursive: true, force: true });
+const keep = new Set();
 let vaultCount = 0;
+const { createHash } = await import('node:crypto');
 const walk = (dir) => (existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)])) : []);
 for (const file of walk(MEDIA)) {
   const rel = file.slice(MEDIA.length + 1);
   if (rel.startsWith('.') || rel.includes('/.')) continue;
-  const fiv = crypto.getRandomValues(new Uint8Array(12));
-  const enc = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: fiv }, key, readFileSync(file)));
+  // IV נגזר מהמלח, מהנתיב ומהתוכן: קובץ שלא השתנה מקבל צופן זהה (אין שינוי בגיט), וקובץ ששונה מקבל IV חדש
+  const data = readFileSync(file);
+  const fiv = new Uint8Array(createHash('sha256').update(salt).update(rel).update(data).digest().subarray(0, 12));
   const out = join(VAULT, rel + '.bin');
+  keep.add(out);
+  if (existsSync(out) && Buffer.compare(readFileSync(out).subarray(0, 12), Buffer.from(fiv)) === 0) { vaultCount++; continue; }
+  const enc = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: fiv }, key, data));
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, Buffer.concat([Buffer.from(fiv), Buffer.from(enc)]));
   vaultCount++;
 }
+for (const f of walk(VAULT)) if (!keep.has(f)) rmSync(f);
 console.log(`כספת: ${vaultCount} קבצים מוצפנים`);
 
 console.log(`יחידות: ${units.length} (עם כרטיסייה: ${withCard.length}) | שירותים: ${allServices.length} | מצבה: ${staffActual} | תובנות: ${insights.length}`);
