@@ -92,6 +92,7 @@ export default function Gate({ onUnlock }: { onUnlock: (a: Atlas) => void }) {
   return (
     <div className="gate">
       <section className="gate-art" aria-hidden>
+        <img className="gate-paint" src={`${import.meta.env.BASE_URL}art/scenes/entrance.webp`} alt="" onError={(e) => (e.currentTarget.style.display = 'none')} />
         <Constellation />
         <div className="gate-en">JUSTICE ATLAS</div>
         <div>

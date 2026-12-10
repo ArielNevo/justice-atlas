@@ -7,6 +7,7 @@ import { useDocTitle } from '../lib/hooks';
 import Network from '../viz/Network';
 import { unitTopicNetwork } from '../viz/networks';
 import MiniViz from '../viz/MiniViz';
+import Art, { AI_ART_NOTE } from '../components/Art';
 
 const LENS_CARDS = [
   { to: '/overview', title: 'מבט־על', q: 'ממה מורכב המשרד?', text: 'קבוצות היחידות, כוח האדם, התקציב והיעדים בתמונה אחת.', mini: 'treemap' },
@@ -20,6 +21,12 @@ const LENS_CARDS = [
   { to: '/space', title: 'מרחב הצדק', q: 'איך הכול מתחבר?', text: 'גרף ידע של יחידות, נושאים, מסעות, אוכלוסיות וערכים.', mini: 'graph' },
 ];
 
+const DOORS = [
+  { to: '/rights', art: 'scenes/courtyard', kicker: 'הסיפור', title: 'הזכויות שאנחנו שומרים', text: '12 זכויות, 46 יחידות, ומפה של המשרד שאפשר להתקרב אליה עד רמת השירות.' },
+  { to: '/people', art: 'scenes/bridge-garden', kicker: 'האנשים', title: 'מי מוביל את היחידות', text: 'דיוקנאות מצוירים של מנהלות ומנהלי היחידות, ומה כל אחד מהם שומר.' },
+  { to: '/data-ai', art: 'scenes/blue-hour', kicker: 'כיווני פעולה', title: 'נתונים ובינה מלאכותית', text: 'מדידה, דאטה, אנליטיקה ובינה מלאכותית: לאן המשרד הולך, ומה כבר קורה ביחידות.' },
+];
+
 export default function Home() {
   useDocTitle('');
   const idx = useAtlas();
@@ -31,17 +38,20 @@ export default function Home() {
   return (
     <>
       <section className="hero">
+        <div className="home-hero-art" aria-hidden>
+          <Art name="scenes/hero-tower" alt="" eager />
+        </div>
         <div className="wrap hero-grid">
           <div className="fade-in">
             <div className="kicker">Justice Atlas</div>
             <h1 style={{ marginTop: 12 }}>משרד המשפטים בנתונים</h1>
             <p className="lede">גלו את העשייה המשפטית בישראל דרך נתונים, אנשים, נושאים ומסעות חיים</p>
             <div className="hero-cta">
-              <Link to="/units" className="btn primary" style={{ padding: '12px 22px', fontSize: '1.02rem' }}>
-                התחילו לחקור
+              <Link to="/rights" className="btn primary" style={{ padding: '12px 22px', fontSize: '1.02rem' }}>
+                התחילו בסיפור הזכויות
               </Link>
-              <Link to="/overview" className="btn ghost-light" style={{ padding: '12px 22px', fontSize: '1.02rem' }}>
-                משרד המשפטים במבט־על
+              <Link to="/units" className="btn ghost-light" style={{ padding: '12px 22px', fontSize: '1.02rem' }}>
+                לכל היחידות
               </Link>
             </div>
             <p className="small" style={{ color: 'rgba(255,255,255,0.6)', marginTop: 26 }}>
@@ -67,6 +77,19 @@ export default function Home() {
       </section>
 
       <div className="wrap">
+        <div className="doors">
+          {DOORS.map((d) => (
+            <Link key={d.to} to={d.to} className="door reveal">
+              <Art name={d.art} alt="" />
+              <div className="door-body">
+                <div className="kicker light">{d.kicker}</div>
+                <h3>{d.title}</h3>
+                <p>{d.text}</p>
+              </div>
+            </Link>
+          ))}
+        </div>
+        <p className="ai-note">{AI_ART_NOTE}</p>
         <section className="section">
           <SectionHead title="תשע עדשות על אותו משרד" sub="כל עדשה עונה על שאלה אחרת. כולן מבוססות על אותם נתונים ומקושרות זו לזו." />
           <div className="grid auto">

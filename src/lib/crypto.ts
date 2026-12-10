@@ -33,6 +33,28 @@ function loadEnvelope(): Promise<Envelope> {
 
 export class WrongCodeError extends Error {}
 
+/* ---------- הכספת: דיוקנאות ומדיה אישית, מוצפנים באותו מפתח ---------- */
+
+let vaultKey: CryptoKey | null = null;
+const vaultCache = new Map<string, Promise<string | null>>();
+
+/** מחזיר כתובת blob לקובץ מהכספת (למשל people/22.webp), או null אם אין קובץ כזה */
+export function vaultUrl(path: string, type?: string): Promise<string | null> {
+  const hit = vaultCache.get(path);
+  if (hit) return hit;
+  const p = (async () => {
+    if (!vaultKey) return null;
+    const r = await fetch(`${import.meta.env.BASE_URL}vault/${path}.bin`);
+    if (!r.ok) return null;
+    const buf = new Uint8Array(await r.arrayBuffer());
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, vaultKey, buf.slice(12));
+    const mime = type ?? (path.endsWith('.webp') ? 'image/webp' : path.endsWith('.mp4') ? 'video/mp4' : path.endsWith('.mp3') ? 'audio/mpeg' : 'application/octet-stream');
+    return URL.createObjectURL(new Blob([plain], { type: mime }));
+  })().catch(() => null);
+  vaultCache.set(path, p);
+  return p;
+}
+
 export async function unlock(code: string): Promise<Atlas> {
   const env = await loadEnvelope();
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(normalizeCode(code)), 'PBKDF2', false, ['deriveKey']);
@@ -49,6 +71,8 @@ export async function unlock(code: string): Promise<Atlas> {
   } catch {
     throw new WrongCodeError('הקוד שגוי');
   }
+  vaultKey = key;
+  vaultCache.clear();
   return JSON.parse(new TextDecoder().decode(plain)) as Atlas;
 }
 
@@ -69,6 +93,9 @@ export const storedCode = () => {
 };
 
 export const forgetCode = () => {
+  vaultKey = null;
+  vaultCache.forEach((p) => p.then((u) => u && URL.revokeObjectURL(u)));
+  vaultCache.clear();
   try {
     sessionStorage.removeItem(SESSION_KEY);
   } catch {

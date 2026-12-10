@@ -1,7 +1,7 @@
 import type { Index } from './data';
 
 export interface Hit {
-  type: 'יחידה' | 'שירות' | 'נושא' | 'מסע חיים' | 'אוכלוסייה' | 'ערך ציבורי' | 'מונח' | 'משימה 2026';
+  type: 'יחידה' | 'שירות' | 'נושא' | 'מסע חיים' | 'אוכלוסייה' | 'ערך ציבורי' | 'מונח' | 'משימה 2026' | 'זכות' | 'מנהל/ת' | 'לשונית' | 'נתונים ו-AI';
   title: string;
   sub: string;
   href: string;
@@ -45,6 +45,13 @@ export function buildSearch(idx: Index) {
   for (const j of idx.atlas.journeys) add('מסע חיים', j.name, j.story, '/journey/' + j.id, j.steps.map((s) => s.title + ' ' + s.text).join(' '), 2.5);
   for (const p of idx.atlas.populations) add('אוכלוסייה', p.name, p.description ?? '', '/populations?p=' + p.id, p.description ?? '', 2);
   for (const v of idx.atlas.values) add('ערך ציבורי', v.name, v.description ?? '', '/value?v=' + v.id, v.description ?? '', 2);
+  const st = idx.atlas.story;
+  add('לשונית', 'הזכויות שאנחנו שומרים', 'סיפור המשרד, גלגל הזכויות ומפת המשרד בזום', '/rights', st.lead + ' מבנה ארגוני מפה זום', 2);
+  add('לשונית', 'האנשים', 'מנהלות ומנהלי היחידות', '/people', 'מנהלים מנהל דיוקן', 2);
+  add('לשונית', 'נתונים ובינה מלאכותית', 'כיווני הפעולה של יחידת ה-CDO', '/data-ai', st.cdo.lead + ' מדידה דאטה אנליטיקה בינה מלאכותית', 2);
+  for (const r of st.rights) add('זכות', r.name, r.promise, '/rights?r=' + r.id, r.how, 2.5);
+  for (const m of st.managers) if (m.name && !m.hidden) add('מנהל/ת', m.name, `${m.role ?? ''} · ${m.unitName}`, m.unit ? '/unit/' + m.unit : '/data-ai', m.unitName, 2.2);
+  for (const e of st.cdo.entries) add('נתונים ו-AI', e.text.slice(0, 80), idx.unit.get(e.unit)?.short ?? '', '/data-ai', e.text, 1);
   for (const g of idx.atlas.ministry.glossary) add('מונח', g.term, g.definition, '/data#glossary', g.definition, 1.5);
 
   return function search(q: string, limit = 40): Hit[] {

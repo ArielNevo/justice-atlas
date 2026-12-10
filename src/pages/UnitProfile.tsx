@@ -8,6 +8,8 @@ import { useDocTitle } from '../lib/hooks';
 import { BREAKDOWN_LABEL, FORMAT_LABEL, HR_LABEL, METRIC_KEYS, METRIC_LABEL, SECTION_LABEL } from '../lib/labels';
 import type { Service, Unit, SectionKey } from '../lib/types';
 import NotFound from './NotFound';
+import { RightBadge, UnitEmblem } from '../components/Emblem';
+import { VaultImg } from '../components/Vault';
 
 const NAV = [
   ['about', 'ייעוד'],
@@ -166,9 +168,14 @@ export default function UnitProfile() {
           </nav>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 20, flexWrap: 'wrap', alignItems: 'flex-start', marginTop: 10 }}>
             <div style={{ maxWidth: 860 }}>
-              <h1>{u.name}</h1>
+              <div className="row gap-s" style={{ alignItems: 'center', gap: 14 }}>
+                <UnitEmblem unit={u} size={64} />
+                <h1>{u.name}</h1>
+              </div>
               {u.cardName && u.cardName !== u.name && <p className="muted" style={{ margin: '6px 0 0' }}>בכרטיסייה: {u.cardName}</p>}
+              {u.story && <p className="guard">{u.story.guard}</p>}
               {u.doc?.mission && <p className="lede" style={{ marginTop: 10 }}>{u.doc.mission.replace(/\s*\[[^\]]+\]/g, '')}</p>}
+              <UnitIdentity unit={u} />
             </div>
             <div className="chips" style={{ gap: 8 }}>
               <ShareButton />
@@ -651,5 +658,29 @@ export default function UnitProfile() {
         </section>
       </div>
     </>
+  );
+}
+
+function UnitIdentity({ unit }: { unit: Unit }) {
+  const idx = useAtlas();
+  const m = idx.managerByUnit.get(unit.id);
+  return (
+    <div className="unit-identity">
+      {unit.story?.rights.map((r) => (
+        <Link key={r} to={`/rights?r=${r}`} className="chip-right">
+          <RightBadge id={r} size={22} /> {idx.right.get(r)?.name}
+        </Link>
+      ))}
+      {m && !m.hidden && m.name && (
+        <Link to="/people" className="unit-manager">
+          {m.portrait && <VaultImg path={m.portrait} alt={`דיוקן מצויר של ${m.name}`} />}
+          <div>
+            <b>{m.name}</b>
+            <span className="tiny muted">{m.role}{m.since ? ` · מאז ${m.since}` : ''}</span>
+          </div>
+        </Link>
+      )}
+      {m?.hidden && <span className="tag warn">זהות המנהל טעונה אימות</span>}
+    </div>
   );
 }

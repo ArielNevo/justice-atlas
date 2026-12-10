@@ -3,21 +3,65 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAtlas } from '../lib/data';
 import { buildSearch, type Hit } from '../lib/search';
 import { Icon } from './ui';
+import AgentWidget from './AgentWidget';
 
 const BASE = import.meta.env.BASE_URL;
 
-export const LENSES = [
+/** הלשוניות הראשיות, וכל העדשות האנליטיות בתפריט "עדשות" */
+export const PRIMARY = [
+  { to: '/rights', label: 'הזכויות' },
   { to: '/overview', label: 'מבט־על' },
   { to: '/units', label: 'יחידות' },
-  { to: '/topics', label: 'נושאים' },
-  { to: '/journeys', label: 'מסעות חיים' },
-  { to: '/populations', label: 'אוכלוסיות' },
-  { to: '/activity', label: 'פעילות' },
-  { to: '/time', label: 'זמן' },
-  { to: '/value', label: 'ערך ציבורי' },
-  { to: '/space', label: 'מרחב הצדק' },
-  { to: '/data', label: 'נתונים ומקורות' },
+  { to: '/people', label: 'אנשים' },
+  { to: '/data-ai', label: 'נתונים ו-AI' },
 ];
+
+export const LENSES = [
+  { to: '/topics', label: 'נושאים', hint: 'מה המשרד עושה, לפי תחום' },
+  { to: '/journeys', label: 'מסעות חיים', hint: 'רגעים בחיים שבהם פוגשים את המשרד' },
+  { to: '/populations', label: 'אוכלוסיות', hint: 'למי השירותים מיועדים' },
+  { to: '/activity', label: 'פעילות', hint: 'היקפים, תפוקות ומלאי' },
+  { to: '/time', label: 'זמן', hint: 'מה השתנה ומה מתוכנן' },
+  { to: '/value', label: 'ערך ציבורי', hint: 'איכות, נגישות ושירות' },
+  { to: '/space', label: 'מרחב הצדק', hint: 'רשת הקשרים בין היחידות' },
+  { to: '/data', label: 'נתונים ומקורות', hint: 'מאיפה כל מספר מגיע' },
+];
+
+function LensMenu() {
+  const [open, setOpen] = useState(false);
+  const loc = useLocation();
+  const ref = useRef<HTMLDivElement>(null);
+  const active = LENSES.some((l) => loc.pathname === l.to || (l.to === '/topics' && loc.pathname.startsWith('/topic/')) || (l.to === '/journeys' && loc.pathname.startsWith('/journey/')));
+  useEffect(() => setOpen(false), [loc.pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [open]);
+  return (
+    <div className="lens-menu" ref={ref}>
+      <button type="button" className={active ? 'active' : undefined} aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((o) => !o)}>
+        עדשות <Icon name="chevron" />
+      </button>
+      {open && (
+        <div className="lens-pop" role="menu">
+          {LENSES.map((l) => (
+            <NavLink key={l.to} to={l.to} role="menuitem">
+              <b>{l.label}</b>
+              <span>{l.hint}</span>
+            </NavLink>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function Brand() {
   return (
@@ -152,11 +196,12 @@ export default function Layout({ children, onLock }: { children: ReactNode; onLo
         <div className="wrap header-row">
           <Brand />
           <nav className="nav" aria-label="עדשות האטלס">
-            {LENSES.map((l) => (
-              <NavLink key={l.to} to={l.to} className={({ isActive }) => (isActive || (l.to === '/units' && loc.pathname.startsWith('/unit/')) || (l.to === '/topics' && loc.pathname.startsWith('/topic/')) || (l.to === '/journeys' && loc.pathname.startsWith('/journey/')) ? 'active' : undefined)}>
+            {PRIMARY.map((l) => (
+              <NavLink key={l.to} to={l.to} className={({ isActive }) => (isActive || (l.to === '/units' && loc.pathname.startsWith('/unit/')) ? 'active' : undefined)}>
                 {l.label}
               </NavLink>
             ))}
+            <LensMenu />
           </nav>
           <div className="header-tools">
             <button type="button" className="icon-btn" onClick={() => setOpen(true)} aria-label="חיפוש (Ctrl+K)" title="חיפוש (Ctrl+K או /)">
@@ -187,6 +232,7 @@ export default function Layout({ children, onLock }: { children: ReactNode; onLo
         </div>
       </footer>
       {open && <SearchPalette onClose={() => setOpen(false)} />}
+      <AgentWidget />
     </>
   );
 }

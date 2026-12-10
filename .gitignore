@@ -5,3 +5,19 @@ data/build
 .env*.local
 .DS_Store
 *.log
+
+# תמונות מקור (צילומי עיתונות ומקורות חיצוניים): לא עולות לגיט. עולים רק הציורים הנגזרים ב-public.
+data/raw-managers/
+data/raw-building/
+# תוצרי ביניים של יצירת התמונות, הקול והאווטאר
+art/out/
+art/video/takes/
+art/video/takes2/
+art/video/trim/
+art/video/chunks/
+art/video/*.wav
+art/video/*.log
+# מקור גלוי של הכספת (דיוקנאות, קול, אווטאר). עולה לגיט רק בגרסה המוצפנת ב-public/vault.
+data/media/
+# רשימת המנהלים (שמות, תפקידים והערות אימות), מתוך גיליון "מנהלי יחידות". נכנסת לאטלס רק מוצפנת.
+data/taxonomy/managers.json

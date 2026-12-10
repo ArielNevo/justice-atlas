@@ -124,6 +124,7 @@ export interface Unit {
   doc: UnitDoc | null;
   budget: UnitBudget | null;
   source: UnitSource | null;
+  story?: { rights: string[]; guard: string; glyph: string };
 }
 
 export interface Group {
@@ -228,6 +229,7 @@ export interface Atlas {
   links: Link[];
   units: Unit[];
   insights: Insight[];
+  story: Story;
   ministry: {
     budget: {
       summary: { item: string; value: string }[];
@@ -240,4 +242,79 @@ export interface Atlas {
     groupsDoc: { group: string; units: string[] }[];
   };
   warnings: string[];
+}
+
+/* ---------- שכבת הסיפור ---------- */
+
+export interface Right {
+  id: string;
+  name: string;
+  short: string;
+  color: string;
+  glyph: string;
+  promise: string;
+  how: string;
+}
+
+export interface OrgNode {
+  id: string;
+  name: string;
+  full: string;
+  kind: 'root' | 'branch' | 'cluster' | 'unit' | 'unit-like' | 'sub' | 'service' | 'external';
+  unit: string | null;
+  note?: string | null;
+  rights: string[];
+  glyph?: string | null;
+  guard?: string | null;
+  staff?: number | null;
+  svc?: number;
+  opened?: number | null;
+  children: OrgNode[];
+}
+
+export interface Manager {
+  n: number;
+  unit: string | null;
+  orgId?: string;
+  unitName: string;
+  name: string | null;
+  role: string | null;
+  since: string | null;
+  sinceKind?: string | null;
+  term?: string | null;
+  status: string;
+  verify: boolean;
+  hidden: boolean;
+  note?: string | null;
+  portrait: string | null;
+  photoCredit?: string | null;
+  photoSource?: string | null;
+  source?: string | null;
+}
+
+export interface CdoPillar {
+  id: string;
+  name: string;
+  color: string;
+  glyph: string;
+  lead: string;
+  points: string[];
+}
+
+export interface CdoEntry {
+  unit: string;
+  text: string;
+  tag: string | null;
+  pillars: string[];
+  primary: string;
+}
+
+export interface Story {
+  title: string;
+  lead: string;
+  chapters: { kicker: string; title: string; text: string }[];
+  rights: Right[];
+  org: OrgNode;
+  managers: Manager[];
+  cdo: { title: string; lead: string; pillars: CdoPillar[]; entries: CdoEntry[] };
 }

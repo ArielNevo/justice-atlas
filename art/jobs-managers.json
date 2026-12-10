@@ -1,0 +1,272 @@
+[
+ {
+  "name": "m01",
+  "out": "art/out/managers/01.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/01.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m03",
+  "out": "art/out/managers/03.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/03.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m08",
+  "out": "art/out/managers/08.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/08.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m09",
+  "out": "art/out/managers/09.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/09.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m10",
+  "out": "art/out/managers/10.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/10.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m13",
+  "out": "art/out/managers/13.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/13.png",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m14",
+  "out": "art/out/managers/14.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/14.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m15",
+  "out": "art/out/managers/15.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/15.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m16",
+  "out": "art/out/managers/16.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/16.png",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m17",
+  "out": "art/out/managers/17.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/17.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m18",
+  "out": "art/out/managers/18.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/18.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m20",
+  "out": "art/out/managers/20.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/20.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m22",
+  "out": "art/out/managers/22.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/22.png",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m23",
+  "out": "art/out/managers/23.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/23.png",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m24",
+  "out": "art/out/managers/24.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/24.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m25",
+  "out": "art/out/managers/25.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/25.png",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m26",
+  "out": "art/out/managers/26.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/26.png",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m29",
+  "out": "art/out/managers/29.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/29.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m30",
+  "out": "art/out/managers/30.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/30.png",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m31",
+  "out": "art/out/managers/31.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/31.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m32",
+  "out": "art/out/managers/32.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/32.png",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m33",
+  "out": "art/out/managers/33.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/33.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m34",
+  "out": "art/out/managers/34.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/34.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m35",
+  "out": "art/out/managers/35.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/35.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m36",
+  "out": "art/out/managers/36.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/36.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m37",
+  "out": "art/out/managers/37.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/37.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m38",
+  "out": "art/out/managers/38.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/38.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m39",
+  "out": "art/out/managers/39.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/39.png",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m40",
+  "out": "art/out/managers/40.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/40.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m42",
+  "out": "art/out/managers/42.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/42-ariel.jpg",
+   "data/raw-building/b4.png"
+  ]
+ }
+]

@@ -8,11 +8,12 @@
  *
  * קוד הכניסה נקרא מ-ACCESS_CODE או מ-.env.local. אם אין, נוצר קוד חדש ונשמר ב-.env.local.
  */
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { webcrypto as crypto, randomBytes } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as T from '../data/taxonomy/taxonomy.mjs';
+import * as ST from '../data/taxonomy/story.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const extracted = JSON.parse(readFileSync(join(ROOT, 'data/build/extracted.json'), 'utf8'));
@@ -347,6 +348,88 @@ insights.push({
 });
 
 // ─────────────────────────────────────────────── assemble
+
+// ─────────────────────────────────────────────── story layer (rights, org, managers, data & AI)
+const rightIds = new Set(ST.RIGHTS.map((r) => r.id));
+for (const u of units) {
+  const st = ST.UNIT_STORY[u.id];
+  if (!st) { warn.push(`אין שיוך לזכות ליחידה ${u.id}`); continue; }
+  st.rights.forEach((r) => rightIds.has(r) || warn.push(`זכות לא מוכרת ${r} ביחידה ${u.id}`));
+  u.story = { rights: st.rights, guard: st.guard, glyph: st.glyph };
+}
+
+const managersRaw = JSON.parse(readFileSync(join(ROOT, 'data/taxonomy/managers.json'), 'utf8'));
+const PORTRAITS = new Set(
+  existsSync(join(ROOT, 'data/media/people')) ? readdirSync(join(ROOT, 'data/media/people')).map((f) => f.replace(/\.\w+$/, '')) : []
+);
+const managers = [
+  ...managersRaw.map((m) => {
+    const unitId = ST.MANAGER_UNIT[m.n] || null;
+    unitId && !unitById.has(unitId) && warn.push(`מנהל ${m.n}: יחידה לא מוכרת ${unitId}`);
+    const hidden = m.status === 'זיהוי ראשוני בלבד';
+    const key = String(m.n).padStart(2, '0');
+    return {
+      n: m.n, unit: unitId, unitName: m.unitName,
+      name: hidden ? null : m.name, role: hidden ? null : m.role,
+      since: hidden ? null : m.since, sinceKind: hidden ? null : m.sinceKind, term: hidden ? null : m.term,
+      status: m.status, verify: !!m.verify, hidden,
+      portrait: !hidden && PORTRAITS.has(key) ? `people/${key}.webp` : null,
+      photoCredit: hidden ? null : m.photoCredit, photoSource: hidden ? null : m.photoSource, source: hidden ? null : m.source,
+    };
+  }),
+  ...ST.EXTRA_MANAGERS.map((m) => ({ ...m, since: null, verify: false, hidden: false,
+    portrait: PORTRAITS.has(String(m.n)) ? `people/${m.n}.webp` : null, photoCredit: 'על בסיס צילום של ד"ר אריאל נבו' })),
+];
+
+let orgSeq = 0;
+function buildOrg(node, depth = 0) {
+  const u = node.unit ? unitById.get(node.unit) : null;
+  if (node.unit && !u) warn.push(`מבנה: יחידה לא מוכרת ${node.unit}`);
+  const out = {
+    id: node.id || (u ? `u:${u.id}` : `n${++orgSeq}`),
+    name: u ? u.short : node.name,
+    full: u ? u.name : node.full || node.name,
+    kind: u ? 'unit' : node.kind || 'sub',
+    unit: u ? u.id : null,
+    note: node.note || null,
+    rights: u ? u.story?.rights || [] : node.rights || [],
+    glyph: u ? u.story?.glyph : node.glyph || null,
+    guard: u ? u.story?.guard : node.guard || null,
+    staff: u ? u.staff.actual ?? null : null,
+    children: (node.children || []).map((c) => buildOrg(c, depth + 1)),
+  };
+  if (u && out.children.length === 0 && u.services.length) {
+    out.children = u.services.map((s, i) => ({
+      id: `${out.id}:s${i}`, name: s.name, full: s.name, kind: 'service', unit: u.id, svc: i, children: [],
+      rights: out.rights, opened: s.metrics?.opened?.['2025']?.status === 'num' ? s.metrics.opened['2025'].v : null,
+    }));
+  }
+  return out;
+}
+const org = buildOrg(ST.ORG);
+const inOrg = new Set();
+(function walk(n) { n.unit && n.kind === 'unit' && inOrg.add(n.unit); n.children.forEach(walk); })(org);
+units.forEach((u) => inOrg.has(u.id) || warn.push(`יחידה חסרה במבנה: ${u.id}`));
+
+const cdoEntries = [];
+for (const u of units) {
+  for (const raw of u.doc?.cdoWork || []) {
+    const tag = (raw.match(/\[([^\]]+)\]\s*$/) || [])[1] || null;
+    const text = raw.replace(/\s*\[[^\]]+\]\s*$/, '');
+    const pillars = ST.CDO.pillars.filter((p) => p.match.test(text)).map((p) => p.id);
+    const order = ['ai', 'measure', 'analytics', 'data'];
+    const primary = order.find((p) => pillars.includes(p)) || 'data';
+    cdoEntries.push({ unit: u.id, text, tag, pillars: pillars.length ? pillars : ['data'], primary });
+  }
+}
+const story = {
+  ...ST.STORY,
+  rights: ST.RIGHTS,
+  org,
+  managers,
+  cdo: { title: ST.CDO.title, lead: ST.CDO.lead, pillars: ST.CDO.pillars.map(({ match, ...p }) => p), entries: cdoEntries },
+};
+
 const atlas = {
   meta: {
     title: 'Justice Atlas | משרד המשפטים בנתונים',
@@ -385,6 +468,7 @@ const atlas = {
   links: T.LINKS,
   units,
   insights,
+  story,
   ministry: {
     budget: doc?.budget || null,
     goals: doc?.goals || [],
@@ -425,6 +509,26 @@ const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k
 const b64 = (u8) => Buffer.from(u8).toString('base64');
 mkdirSync(join(ROOT, 'public/data'), { recursive: true });
 writeFileSync(join(ROOT, 'public/data/atlas.enc.json'), JSON.stringify({ v: 1, kdf: 'PBKDF2-SHA256', iter: ITER, salt: b64(salt), iv: b64(iv), ct: b64(ct) }));
+
+// ─────────────────────────────────────────────── vault
+// דיוקנאות ומדיה אישית (הקול והאווטאר) מוצפנים באותו מפתח, כל קובץ עם IV משלו: 12 בתים של IV ואחריהם הצופן.
+// המקור הגלוי נשמר ב-data/media (מחוץ לגיט), והמוצפן ב-public/vault.
+const MEDIA = join(ROOT, 'data/media');
+const VAULT = join(ROOT, 'public/vault');
+rmSync(VAULT, { recursive: true, force: true });
+let vaultCount = 0;
+const walk = (dir) => (existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)])) : []);
+for (const file of walk(MEDIA)) {
+  const rel = file.slice(MEDIA.length + 1);
+  if (rel.startsWith('.') || rel.includes('/.')) continue;
+  const fiv = crypto.getRandomValues(new Uint8Array(12));
+  const enc = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: fiv }, key, readFileSync(file)));
+  const out = join(VAULT, rel + '.bin');
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, Buffer.concat([Buffer.from(fiv), Buffer.from(enc)]));
+  vaultCount++;
+}
+console.log(`כספת: ${vaultCount} קבצים מוצפנים`);
 
 console.log(`יחידות: ${units.length} (עם כרטיסייה: ${withCard.length}) | שירותים: ${allServices.length} | מצבה: ${staffActual} | תובנות: ${insights.length}`);
 if (warn.length) { console.log(`\nאזהרות (${warn.length}):`); warn.forEach((w) => console.log(' - ' + w)); }

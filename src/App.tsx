@@ -22,6 +22,9 @@ import Space from './pages/Space';
 import Search from './pages/Search';
 import Data from './pages/Data';
 import NotFound from './pages/NotFound';
+import Rights from './pages/Rights';
+import People from './pages/People';
+import DataAI from './pages/DataAI';
 
 function Guarded({ children }: { children: React.ReactNode }) {
   const loc = useLocation();
@@ -60,6 +63,9 @@ export default function App() {
             <Route path="/space" element={<Space />} />
             <Route path="/search" element={<Search />} />
             <Route path="/data" element={<Data />} />
+            <Route path="/rights" element={<Rights />} />
+            <Route path="/people" element={<People />} />
+            <Route path="/data-ai" element={<DataAI />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           </Guarded>

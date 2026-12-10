@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
-import type { Atlas, Group, Journey, Named, Service, Topic, Unit, Domain } from './types';
+import type { Atlas, Group, Journey, Named, Service, Topic, Unit, Domain, Right, Manager } from './types';
 
 export interface Index {
   atlas: Atlas;
@@ -20,6 +20,9 @@ export interface Index {
   journeysByTopic: Map<string, Journey[]>;
   journeysByPopulation: Map<string, Journey[]>;
   unitsWithCard: Unit[];
+  right: Map<string, Right>;
+  unitsByRight: Map<string, Unit[]>;
+  managerByUnit: Map<string, Manager>;
 }
 
 function push<K, V>(m: Map<K, V[]>, k: K, v: V) {
@@ -67,6 +70,13 @@ export function buildIndex(atlas: Atlas): Index {
     journeysByTopic,
     journeysByPopulation,
     unitsWithCard: atlas.units.filter((u) => u.hasCard),
+    right: byId(atlas.story.rights),
+    unitsByRight: (() => {
+      const m = new Map<string, Unit[]>();
+      atlas.units.forEach((u) => u.story?.rights.forEach((r) => push(m, r, u)));
+      return m;
+    })(),
+    managerByUnit: new Map(atlas.story.managers.filter((m) => m.unit).map((m) => [m.unit as string, m])),
   };
 }
 

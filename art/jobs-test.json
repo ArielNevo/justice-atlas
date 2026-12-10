@@ -1,0 +1,10 @@
+[
+ {
+  "name": "hero-tower",
+  "out": "art/out/scenes/hero-tower.png",
+  "prompt_file": "art/prompts/scenes/hero-tower.txt",
+  "refs": [
+   "data/raw-building/b2.png"
+  ]
+ }
+]
