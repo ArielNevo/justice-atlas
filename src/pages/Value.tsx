@@ -1,6 +1,7 @@
+import { LensHead } from '../components/Depth';
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { HowToRead, PageHead, SectionHead, Seg, SourceNote, UnitChip, VizActions } from '../components/ui';
+import { HowToRead, SectionHead, Seg, SourceNote, UnitChip, VizActions } from '../components/ui';
 import { useAtlas } from '../lib/data';
 import { showValue } from '../lib/format';
 import { useDocTitle, useQueryState } from '../lib/hooks';
@@ -45,7 +46,7 @@ export default function Value() {
 
   return (
     <div className="wrap page">
-      <PageHead kicker="עדשת הערך הציבורי" title="איזה ערך נוצר לציבור" lede="מהעשייה של היחידות אל הערכים שהיא משרתת: שלטון החוק, ודאות משפטית, נגישות לצדק, אמון הציבור ועוד. זוהי שכבה פרשנית, והיא מסומנת ככזו." />
+      <LensHead path="/value" lede="מהעשייה של היחידות אל הערכים שהיא משרתת: שלטון החוק, ודאות משפטית, נגישות לצדק, אמון הציבור ועוד. זוהי שכבה פרשנית, והיא מסומנת ככזו." />
 
       <div className="toolbar">
         <Seg

@@ -4,39 +4,27 @@ import { useAtlas } from '../lib/data';
 import { buildSearch, type Hit } from '../lib/search';
 import { Icon } from './ui';
 import AgentWidget from './AgentWidget';
+import { usePerspective, P_ICON } from '../lib/perspective';
+import { openOnboarding } from '../lib/onboarding';
+import type { Family, Lens } from '../lib/types';
+import { groupHits, typePlural } from '../lib/search';
 
 const BASE = import.meta.env.BASE_URL;
 
-/** הלשוניות הראשיות, וכל העדשות האנליטיות בתפריט "עדשות" */
-export const PRIMARY = [
-  { to: '/rights', label: 'הזכויות' },
-  { to: '/overview', label: 'מבט־על' },
-  { to: '/units', label: 'יחידות' },
-  { to: '/people', label: 'אנשים' },
-  { to: '/data-ai', label: 'נתונים ו-AI' },
-];
-
-export const LENSES = [
-  { to: '/topics', label: 'נושאים', hint: 'מה המשרד עושה, לפי תחום' },
-  { to: '/journeys', label: 'מסעות חיים', hint: 'רגעים בחיים שבהם פוגשים את המשרד' },
-  { to: '/populations', label: 'אוכלוסיות', hint: 'למי השירותים מיועדים' },
-  { to: '/activity', label: 'פעילות', hint: 'היקפים, תפוקות ומלאי' },
-  { to: '/time', label: 'זמן', hint: 'מה השתנה ומה מתוכנן' },
-  { to: '/value', label: 'ערך ציבורי', hint: 'איכות, נגישות ושירות' },
-  { to: '/space', label: 'מרחב הצדק', hint: 'רשת הקשרים בין היחידות' },
-  { to: '/data', label: 'נתונים ומקורות', hint: 'מאיפה כל מספר מגיע' },
-];
-
-function LensMenu() {
+/** תפריט נפתח כללי: סגירה בלחיצה בחוץ, ב-Esc ובמעבר דף */
+function useDropdown() {
   const [open, setOpen] = useState(false);
   const loc = useLocation();
   const ref = useRef<HTMLDivElement>(null);
-  const active = LENSES.some((l) => loc.pathname === l.to || (l.to === '/topics' && loc.pathname.startsWith('/topic/')) || (l.to === '/journeys' && loc.pathname.startsWith('/journey/')));
-  useEffect(() => setOpen(false), [loc.pathname]);
+  useEffect(() => setOpen(false), [loc.pathname, loc.search]);
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      (ref.current?.querySelector('button') as HTMLButtonElement | null)?.focus();
+    };
     document.addEventListener('mousedown', close);
     document.addEventListener('keydown', esc);
     return () => {
@@ -44,22 +32,136 @@ function LensMenu() {
       document.removeEventListener('keydown', esc);
     };
   }, [open]);
+  return { open, setOpen, ref };
+}
+
+/** משפחה: מבנה / השפעה / ביצוע. כל עדשה מוצגת קודם עם השאלה שלה, ורק אחר כך עם השם. */
+function FamilyMenu({ family }: { family: Family }) {
+  const { open, setOpen, ref } = useDropdown();
+  const loc = useLocation();
+  const items = [family.gate, ...family.lenses].filter(Boolean) as Lens[];
+  const active = items.some((l) => {
+    const p = l.to.split('?')[0];
+    return loc.pathname === p || (p === '/units' && loc.pathname.startsWith('/unit/')) || (p === '/people' && loc.pathname.startsWith('/person/')) || (p === '/topics' && loc.pathname.startsWith('/topic/')) || (p === '/journeys' && loc.pathname.startsWith('/journey/'));
+  });
   return (
     <div className="lens-menu" ref={ref}>
       <button type="button" className={active ? 'active' : undefined} aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((o) => !o)}>
-        עדשות <Icon name="chevron" />
+        {family.name} <Icon name="chevron" />
       </button>
       {open && (
-        <div className="lens-pop" role="menu">
-          {LENSES.map((l) => (
-            <NavLink key={l.to} to={l.to} role="menuitem">
-              <b>{l.label}</b>
-              <span>{l.hint}</span>
+        <div className="lens-pop" role="menu" aria-label={family.q}>
+          <div className="lp-head">
+            <b>{family.tagline}</b>
+            <span>{family.q}</span>
+          </div>
+          {items.map((l) => (
+            <NavLink key={l.to} to={l.to} role="menuitem" className={l === family.gate ? 'lp-gate' : undefined}>
+              <b>{l.q}</b>
+              <span>{l.name}</span>
             </NavLink>
           ))}
+          <NavLink to="/space" role="menuitem" className="connect">
+            <b>איך הכול מתחבר?</b>
+            <span>מפה מחברת של יחידות, נושאים, מסעות ואוכלוסיות</span>
+          </NavLink>
         </div>
       )}
     </div>
+  );
+}
+
+
+/** בורר נקודת המבט: "אני מסתכל/ת כ:" */
+export function PerspectiveSwitcher() {
+  const { open, setOpen, ref } = useDropdown();
+  const { atlas } = useAtlas();
+  const { perspective, set } = usePerspective();
+  return (
+    <div className="lens-menu persp-menu" ref={ref}>
+      <button type="button" className="persp-btn" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((o) => !o)} aria-label={`נקודת מבט: ${perspective?.name ?? 'לא נבחרה'}. החלפה`}>
+        <span className="pb-label">אני מסתכל/ת כ:</span> <b>{perspective?.name ?? 'בחרו'}</b> <Icon name="chevron" />
+      </button>
+      {open && (
+        <div className="lens-pop" role="menu" aria-label="נקודת מבט">
+          <div className="lp-head">
+            <b>מאיפה להתחיל?</b>
+            <span>נקודת המבט קובעת מה מודגש. כל התוכן זמין תמיד.</span>
+          </div>
+          {atlas.editorial.perspectives.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              role="menuitemradio"
+              aria-checked={perspective?.id === p.id}
+              className={perspective?.id === p.id ? 'on' : undefined}
+              onClick={() => {
+                set(p.id);
+                setOpen(false);
+              }}
+            >
+              <b>
+                <Icon name={P_ICON[p.id]} /> {p.name}
+              </b>
+              <span>{p.question}</span>
+            </button>
+          ))}
+          {perspective && (
+            <button type="button" role="menuitem" className="muted-item" onClick={() => (set(null), setOpen(false))}>
+              <span>בלי נקודת מבט</span>
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** "איך משתמשים באטלס" */
+function HowToMenu({ onAgent }: { onAgent: () => void }) {
+  const { open, setOpen, ref } = useDropdown();
+  return (
+    <div className="lens-menu howto-menu" ref={ref}>
+      <button type="button" className="icon-btn wide" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((o) => !o)}>
+        <Icon name="compass" /> <span className="hide-s">איך משתמשים</span>
+      </button>
+      {open && (
+        <div className="lens-pop" role="menu" aria-label="איך משתמשים באטלס">
+          <HowToItems onAgent={onAgent} close={() => setOpen(false)} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function HowToItems({ onAgent, close }: { onAgent: () => void; close: () => void }) {
+  return (
+    <>
+      <button type="button" role="menuitem" onClick={() => (close(), openOnboarding('film'))}>
+        <b>
+          <Icon name="film" /> סרט היכרות (כ-90 שניות)
+        </b>
+        <span>חמישה פרקים קצרים, עם המספרים מהנתונים</span>
+      </button>
+      <button type="button" role="menuitem" onClick={() => (close(), openOnboarding('tour'))}>
+        <b>
+          <Icon name="route" /> סיור מודרך באתר (כדקה)
+        </b>
+        <span>שבע תחנות על המסך עצמו: איפה כל דבר נמצא</span>
+      </button>
+      <button type="button" role="menuitem" onClick={() => (close(), onAgent())}>
+        <b>
+          <Icon name="mic" /> הסבר קולי קצר
+        </b>
+        <span>ד״ר אריאל נבו מציג את האטלס (אווטאר מונפש בבינה מלאכותית)</span>
+      </button>
+      <button type="button" role="menuitem" onClick={() => (close(), openOnboarding('welcome'))}>
+        <b>
+          <Icon name="compass" /> מסך הפתיחה
+        </b>
+        <span>לבחור שוב: סרט, סיור או נקודת מבט</span>
+      </button>
+    </>
   );
 }
 
@@ -82,7 +184,8 @@ export function SearchPalette({ onClose }: { onClose: () => void }) {
   const [sel, setSel] = useState(0);
   const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement>(null);
-  const hits = useMemo(() => search(q, 12), [q, search]);
+  const groups = useMemo(() => groupHits(search(q, 80), 3), [q, search]);
+  const hits = useMemo(() => groups.flatMap((g) => g.hits), [groups]);
   useEffect(() => inputRef.current?.focus(), []);
   useEffect(() => setSel(0), [q]);
   const go = (h: Hit) => {
@@ -95,7 +198,8 @@ export function SearchPalette({ onClose }: { onClose: () => void }) {
         <input
           ref={inputRef}
           type="search"
-          placeholder="חפשו יחידה, שירות, נושא, מסע חיים או מונח…"
+          placeholder="חפשו יחידה, אדם, שירות, נושא או מסע חיים…"
+          aria-label="חיפוש באטלס"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => {
@@ -119,29 +223,32 @@ export function SearchPalette({ onClose }: { onClose: () => void }) {
           aria-controls="cmdk-list"
         />
         <div className="cmdk-list" id="cmdk-list" role="listbox">
-          {q.trim().length < 2 && <div className="result muted small">אפשר לחפש לפי שם, מילה מתוך תיאור שירות, או מונח. Enter פותח את התוצאה.</div>}
+          {q.trim().length < 2 && <div className="result muted small">אפשר לחפש לפי שם, תחום או מילה מהיומיום, למשל "טאבו" או "ירושה". Enter פותח את התוצאה.</div>}
           {q.trim().length >= 2 && hits.length === 0 && <div className="result muted small">לא נמצאו תוצאות. נסו מילה אחרת או חלק ממנה.</div>}
-          {hits.map((h, i) => (
-            <a
-              key={h.type + h.href + h.title}
-              className="result"
-              role="option"
-              aria-selected={i === sel}
-              href={'#' + h.href}
-              onClick={(e) => {
-                e.preventDefault();
-                go(h);
-              }}
-              onMouseEnter={() => setSel(i)}
-            >
-              <span>
-                <span className="tag" style={{ marginInlineEnd: 8 }}>
-                  {h.type}
-                </span>
-                <b>{h.title}</b>
-              </span>
-              <span className="small muted clamp">{h.snippet ?? h.sub}</span>
-            </a>
+          {groups.map((g) => (
+            <div key={g.type} role="group" aria-label={typePlural(g.type)}>
+              <div className="cmdk-group">{typePlural(g.type)}</div>
+              {g.hits.map((h) => {
+                const i = hits.indexOf(h);
+                return (
+                  <a
+                    key={h.type + h.href + h.title}
+                    className="result"
+                    role="option"
+                    aria-selected={i === sel}
+                    href={'#' + h.href}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      go(h);
+                    }}
+                    onMouseEnter={() => setSel(i)}
+                  >
+                    <b>{h.title}</b>
+                    <span className="small muted clamp">{h.snippet ?? h.sub}</span>
+                  </a>
+                );
+              })}
+            </div>
           ))}
           {q.trim().length >= 2 && (
             <a
@@ -196,21 +303,18 @@ export default function Layout({ children, onLock }: { children: ReactNode; onLo
       <header className="header">
         <div className="wrap header-row">
           <Brand />
-          <nav className="nav" aria-label="עדשות האטלס">
-            {PRIMARY.map((l) => (
-              <NavLink key={l.to} to={l.to} className={({ isActive }) => (isActive || (l.to === '/units' && loc.pathname.startsWith('/unit/')) ? 'active' : undefined)}>
-                {l.label}
-              </NavLink>
+          <nav className="nav" aria-label="הניווט הראשי">
+            {atlas.editorial.families.map((f) => (
+              <FamilyMenu key={f.id} family={f} />
             ))}
-            <LensMenu />
+            <NavLink to="/data">נתונים ומקורות</NavLink>
           </nav>
           <div className="header-tools">
-            <button type="button" className="icon-btn" onClick={() => setOpen(true)} aria-label="חיפוש (Ctrl+K)" title="חיפוש (Ctrl+K או /)">
+            <button type="button" className="icon-btn" onClick={() => setOpen(true)} aria-label="חיפוש" title="חיפוש (Ctrl+K או /)">
               <Icon name="search" />
             </button>
-            <button type="button" className="icon-btn" onClick={() => setAgent(true)} aria-label="הסבר קולי קצר על האטלס" title="הסבר קולי קצר על האטלס">
-              <Icon name="mic" />
-            </button>
+            <PerspectiveSwitcher />
+            <HowToMenu onAgent={() => setAgent(true)} />
             <button type="button" className="icon-btn" onClick={onLock} aria-label="יציאה ונעילה: האטלס יבקש את קוד הכניסה שוב" title="יציאה ונעילה: האטלס יבקש את קוד הכניסה שוב">
               <Icon name="lock" />
             </button>

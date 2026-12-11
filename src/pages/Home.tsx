@@ -1,46 +1,47 @@
-import { useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Icon, SectionHead, Stat } from '../components/ui';
 import { useAtlas } from '../lib/data';
 import { fmt } from '../lib/format';
 import { useDocTitle } from '../lib/hooks';
-import Network from '../viz/Network';
-import { unitTopicNetwork } from '../viz/networks';
 import MiniViz from '../viz/MiniViz';
+import RightsWheel from '../viz/RightsWheel';
 import Art, { AI_ART_NOTE } from '../components/Art';
-import { Info, InsightCard, Term } from '../components/Depth';
-import { big, millions } from '../lib/hebrew';
-
-const LENS_CARDS = [
-  { to: '/overview', title: 'מבט־על', q: 'ממה מורכב המשרד?', text: 'קבוצות היחידות, כוח האדם, התקציב והיעדים בתמונה אחת.', mini: 'treemap' },
-  { to: '/units', title: 'יחידות', q: 'מי עושה מה, ובאיזה היקף?', text: 'מפת עץ, עיגולים, היררכיה, רשת וטבלה, עם בחירת מדד.', mini: 'pack' },
-  { to: '/topics', title: 'נושאים', q: 'באילו תחומים פועל המשרד?', text: 'מרחב של 24 נושאים, וכמה יחידות נוגעות בכל אחד.', mini: 'network' },
-  { to: '/journeys', title: 'מסעות חיים', q: 'איפה המשרד פוגש אותי?', text: 'רכישת דירה, פשיטת רגל, אובדן, הליך פלילי ועוד.', mini: 'path' },
-  { to: '/populations', title: 'אוכלוסיות', q: 'למי המשרד נותן מענה?', text: 'ילדים, נפגעי עבירה, אנשים עם מוגבלות, יזמים ועוד.', mini: 'dots' },
-  { to: '/activity', title: 'פעילות', q: 'כמה תיקים נפתחים ונסגרים?', text: 'היקפי שירות, קצב סגירה, עמידה ביעד ושיעור דיגיטלי.', mini: 'scatter' },
-  { to: '/time', title: 'זמן', q: 'מה השתנה ומה מתוכנן?', text: 'שינוי 2024←2025, משימות 2026 ואירועים צפויים ב-2027.', mini: 'slope' },
-  { to: '/value', title: 'ערך ציבורי', q: 'איזה ערך נוצר לציבור?', text: 'מהעשייה אל הערכים: זכויות, ודאות, אמון ושירות.', mini: 'sankey' },
-  { to: '/space', title: 'מרחב הצדק', q: 'איך הכול מתחבר?', text: 'גרף ידע של יחידות, נושאים, מסעות, אוכלוסיות וערכים.', mini: 'graph' },
-];
-
-const DOORS = [
-  { to: '/rights', art: 'scenes/courtyard', kicker: 'הסיפור', title: 'הזכויות שאנחנו שומרים', text: '12 זכויות, 46 יחידות, ומפה של המשרד שאפשר להתקרב אליה עד רמת השירות.' },
-  { to: '/people', art: 'scenes/bridge-garden', kicker: 'האנשים', title: 'מי מוביל את היחידות', text: 'דיוקנאות מצוירים של מנהלות ומנהלי היחידות, ומה כל אחד מהם שומר.' },
-  { to: '/data-ai', art: 'scenes/blue-hour', kicker: 'כיווני פעולה', title: 'נתונים ובינה מלאכותית', text: 'מדידה, דאטה, אנליטיקה ובינה מלאכותית: לאן המשרד הולך, ומה כבר קורה ביחידות.' },
-];
+import { InsightCard, Term } from '../components/Depth';
+import { usePerspective, P_ICON } from '../lib/perspective';
+import { openOnboarding } from '../lib/onboarding';
+import type { PerspectiveId } from '../lib/types';
 
 export default function Home() {
   useDocTitle('');
   const idx = useAtlas();
   const { atlas } = idx;
-  const net = useMemo(() => unitTopicNetwork(idx, 1), [idx]);
   const t = atlas.totals;
-  const gross = atlas.ministry.budget.summary.find((s) => s.item === 'תקציב ברוטו')?.value;
-  const tasksUnits = atlas.units.filter((u) => (u.doc?.tasks.length ?? 0) > 0).length;
+  const navigate = useNavigate();
+  const loc = useLocation();
+  const { id: pid, set } = usePerspective();
+  // פירורי לחם מובילים ל-/#family-x: גוללים למשפחה
+  useEffect(() => {
+    const id = loc.hash.slice(1);
+    if (id) setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+  }, [loc.hash]);
+
+  // תובנה אחת, לפי נקודת המבט, מתחלפת בכל יום ובלחיצה
+  const pool = useMemo(() => {
+    const fit = atlas.insights.filter((i) => !pid || i.audience.includes(pid));
+    return fit.length ? fit : atlas.insights;
+  }, [atlas, pid]);
+  const [n, setN] = useState(() => Math.floor(Date.now() / 86_400_000));
+  const insight = pool[n % pool.length];
+
+  const start = (p: PerspectiveId) => {
+    set(p);
+    navigate(atlas.editorial.perspectives.find((x) => x.id === p)!.route[0].to);
+  };
 
   return (
     <>
-      <section className="hero">
+      <section className="hero home-hero">
         <div className="home-hero-art" aria-hidden>
           <Art name="scenes/hero-tower" alt="" eager />
         </div>
@@ -48,110 +49,124 @@ export default function Home() {
           <div className="fade-in">
             <div className="kicker">Justice Atlas</div>
             <h1 style={{ marginTop: 12 }}>משרד המשפטים בנתונים</h1>
-            <p className="lede">מה משרד המשפטים עושה, ממי הוא בנוי, ואיפה הוא פוגש אתכם</p>
+            <p className="lede">מה משרד המשפטים עושה, ממי הוא בנוי, ואיפה הוא פוגש אתכם. כל מספר כאן מגיע מכרטיסיות היחידות, עם מקור.</p>
             <div className="hero-cta">
-              <Link to="/rights" className="btn primary" style={{ padding: '12px 22px', fontSize: '1.02rem' }}>
-                התחילו בסיפור הזכויות
-              </Link>
-              <Link to="/units" className="btn ghost-light" style={{ padding: '12px 22px', fontSize: '1.02rem' }}>
-                לכל היחידות
-              </Link>
+              <button type="button" className="btn primary" style={{ padding: '12px 22px', fontSize: '1.02rem' }} onClick={() => openOnboarding('welcome')}>
+                <Icon name="compass" /> איך משתמשים באטלס
+              </button>
+              <a href="#perspectives" className="btn ghost-light" style={{ padding: '12px 22px', fontSize: '1.02rem' }} onClick={(e) => (e.preventDefault(), document.getElementById('perspectives')?.scrollIntoView({ behavior: 'smooth' }))}>
+                בחרו מאיפה להתחיל
+              </a>
             </div>
             <p className="small desktop-only" style={{ color: 'rgba(255,255,255,0.6)', marginTop: 26 }}>
-              טיפ: לחצו <kbd style={{ background: 'rgba(255,255,255,0.12)', borderRadius: 4, padding: '0 6px' }}>/</kbd> כדי לחפש כל יחידה, שירות או נושא.
+              טיפ: לחצו <kbd style={{ background: 'rgba(255,255,255,0.12)', borderRadius: 4, padding: '0 6px' }}>/</kbd> כדי לחפש יחידה, אדם, שירות או נושא.
             </p>
           </div>
-          <div className="hero-viz">
-            <Network nodes={net.nodes} links={net.links} height={520} dark labels="big" bigThreshold={12} strength={-70} ariaLabel="רשת היחידות והנושאים של משרד המשפטים" />
-            <div className="hero-legend" aria-label="מקרא">
-              <span><svg width="14" height="14" aria-hidden><circle cx="7" cy="7" r="6" fill="#7fb3e6" /></svg> יחידה (גודל לפי עובדים)</span>
-              <span><svg width="14" height="14" aria-hidden><circle cx="7" cy="7" r="5" fill="none" stroke="#f0b35a" strokeWidth="2" /></svg> נושא</span>
-              <span className="desktop-only">מעבר עכבר: קשרים · לחיצה: פתיחה</span>
-            </div>
+          <div className="hero-wheel">
+            <p className="hw-title">
+              {atlas.story.rights.length} זכויות שהמשרד שומר עליהן · <Link to="/rights">לסיפור המלא</Link>
+            </p>
+            <RightsWheel selected={null} onSelect={(id) => id && navigate('/rights?r=' + id)} />
           </div>
         </div>
       </section>
 
       <section className="stats-band">
-        <div className="wrap grid g3 stats-grid">
+        <div className="wrap grid stats-grid">
           <Stat value={fmt(t.units, 0)} label="יחידות במשרד" meta={`${t.unitsWithCard} מתוך ${t.units} מילאו כרטיסייה · מיפוי 2026`} />
           <Stat value={fmt(t.staffActual, 0)} label={<Term t="מצבה">עובדים בפועל</Term>} meta={`ב-${t.staffActualUnits} מתוך ${t.units} יחידות שדיווחו · 1.7.2026`} />
           <Stat value={fmt(t.services, 0)} label="שירותים מתועדים" meta={`${t.servicesWithData} מתוך ${t.services} עם נתוני היקף · 2024–2025`} />
-          <Stat value={<span title={gross ? `${gross} מיליון ₪` : undefined}>{big(millions(gross))} ₪</span>} label={<Term t="סעיף 08">תקציב סעיף 08 (כולל בתי המשפט)</Term>} meta="ברוטו, הצעת התקציב ל-2026" />
-          <Stat value={fmt(t.tasks2026, 0)} label="משימות בתוכנית העבודה ל-2026" meta={<>ב-{tasksUnits} יחידות <Info>המקור: מסמך הידע המרכז של יחידת ה-CDO, פרק משימות 2026 לכל יחידה.</Info></>} />
-          <Stat value={fmt(t.journeys, 0)} label="מסעות חיים" meta={<>מיפוי עריכתי <Info>מסע חיים הוא רצף צעדים שבו אדם פוגש יחידות של המשרד. המיפוי נבנה לאטלס, והוא אינו ייעוץ משפטי.</Info></>} />
         </div>
       </section>
 
       <div className="wrap">
-        <div className="doors">
-          {DOORS.map((d) => (
-            <Link key={d.to} to={d.to} className="door reveal">
-              <Art name={d.art} alt="" />
-              <div className="door-body">
-                <div className="kicker light">{d.kicker}</div>
-                <h3>{d.title}</h3>
-                <p>{d.text}</p>
-              </div>
-            </Link>
-          ))}
-        </div>
-        <p className="ai-note">{AI_ART_NOTE}</p>
-        <section className="section">
-          <SectionHead title="תשע עדשות על אותו משרד" sub="כל עדשה עונה על שאלה אחרת. כולן מבוססות על אותם נתונים ומקושרות זו לזו." />
-          <div className="grid auto">
-            {LENS_CARDS.map((c) => (
-              <Link key={c.to} to={c.to} className="card lens-card">
-                <div className="mini">
-                  <MiniViz kind={c.mini} />
-                </div>
-                <div className="q">{c.q}</div>
-                <h3>{c.title}</h3>
-                <p>{c.text}</p>
-              </Link>
+        <section className="section anchor" id="perspectives">
+          <SectionHead title="מאיפה להתחיל?" sub="בחרו נקודת מבט. היא קובעת מה מודגש ובאיזה מסלול כדאי לעבור. כל התוכן זמין תמיד, ואפשר להחליף בכל רגע מהכותרת." />
+          <div className="persp-grid">
+            {atlas.editorial.perspectives.map((p) => (
+              <button key={p.id} type="button" className={'card persp-card' + (pid === p.id ? ' on' : '')} onClick={() => start(p.id)} aria-pressed={pid === p.id}>
+                <span className="pc-icon" aria-hidden>
+                  <Icon name={P_ICON[p.id]} />
+                </span>
+                <span className="pc-who">{p.name}</span>
+                <b className="pc-q">{p.question}</b>
+                <span className="pc-route small muted">
+                  {p.route.length} תחנות: {p.route.map((r) => r.label).join(' ← ')}
+                </span>
+                <span className="pc-go">
+                  {pid === p.id ? 'להמשיך במסלול' : 'להתחיל כאן'} <Icon name="arrow" />
+                </span>
+              </button>
             ))}
           </div>
         </section>
 
         <section className="section">
-          <SectionHead title="גלו משהו שלא ידעתם" sub="תובנות שחושבו אוטומטית מתוך הכרטיסיות. ההסתייגות נמצאת מאחורי ה-ⓘ." />
-          <div className="insights-grid">
-            {atlas.insights.map((i) => (
-              <InsightCard key={i.id} i={i} />
+          <SectionHead title="שלוש דרכים להסתכל על המשרד" sub="כל דרך עונה על שאלה אחרת. כולן נשענות על אותם נתונים, ומקושרות זו לזו." />
+          <div className="family-grid">
+            {atlas.editorial.families.map((f) => (
+              <article key={f.id} id={'family-' + f.id} className="card family-card anchor">
+                <div className="kicker">{f.tagline}</div>
+                <h3>{f.name}</h3>
+                <p className="fc-q">{f.q}</p>
+                {f.gate && (
+                  <Link to={f.gate.to} className="fc-gate">
+                    <b>{f.gate.q}</b>
+                    <span>{f.gate.name} · השער למשפחה</span>
+                  </Link>
+                )}
+                <ul className="fc-lenses">
+                  {f.lenses.map((l) => (
+                    <li key={l.to}>
+                      <Link to={l.to}>
+                        {l.mini && (
+                          <span className="fc-mini" aria-hidden>
+                            <MiniViz kind={l.mini} />
+                          </span>
+                        )}
+                        <span className="fc-text">
+                          <b>{l.q}</b>
+                          <span className="small muted">{l.name}</span>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </article>
             ))}
           </div>
+          <p className="family-more">
+            <Link to="/space" className="btn small">
+              איך הכול מתחבר? מפה אחת של כל השכבות <Icon name="arrow" />
+            </Link>
+          </p>
         </section>
 
-        <section className="section">
-          <SectionHead title="מסעות חיים" sub="המשרד פוגש אנשים ברגעים משמעותיים. בחרו מסע כדי לראות אילו יחידות מלוות אותו, צעד אחר צעד.">
-            <Link to="/journeys" className="btn small">
-              כל המסעות
-            </Link>
-          </SectionHead>
-          <div className="grid auto-s">
-            {atlas.journeys.map((j) => {
-              const units = new Set(j.steps.flatMap((s) => s.units));
-              return (
-                <Link key={j.id} to={'/journey/' + j.id} className="card" style={{ padding: 16 }}>
-                  <h3 style={{ fontFamily: 'var(--serif)', fontSize: '1.15rem' }}>{j.name}</h3>
-                  <p className="small muted" style={{ margin: '6px 0 10px' }}>
-                    {j.steps.length} צעדים · {units.size} יחידות
-                  </p>
-                  <div style={{ display: 'flex', gap: 3 }} aria-hidden>
-                    {j.steps.map((s, i) => (
-                      <span key={i} style={{ flex: 1, height: 5, borderRadius: 3, background: idx.group.get(idx.unit.get(s.units[0])?.group ?? '')?.color ?? '#ccc' }} />
-                    ))}
-                  </div>
+        {insight && (
+          <section className="section">
+            <SectionHead title="משהו שלא ידעתם" sub="תובנה אחת מתוך הכרטיסיות. ההסתייגות נמצאת מאחורי ה-ⓘ.">
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {pool.length > 1 && (
+                  <button type="button" className="btn small" onClick={() => setN((x) => x + 1)}>
+                    תובנה אחרת
+                  </button>
+                )}
+                <Link to="/insights" className="btn small">
+                  כל {atlas.insights.length} התובנות
                 </Link>
-              );
-            })}
-          </div>
-        </section>
+              </div>
+            </SectionHead>
+            <div className="insight-one" aria-live="polite">
+              <InsightCard i={insight} />
+            </div>
+          </section>
+        )}
 
         <section className="section sources-line">
           <p>
-            <Icon name="source" /> כל מספר מגיע מכרטיסיות היחידות, עם מקור. ערך חסר מסומן "לא דווח", ולא אפס. <Link to="/data">איך נבנה האטלס</Link>
+            <Icon name="source" /> כל מספר מגיע מכרטיסיות היחידות, עם מקור. ערך חסר מסומן "לא דווח", ולא אפס. <Link to="/data">מאיפה הנתונים</Link>
           </p>
+          <p className="ai-note">{AI_ART_NOTE}</p>
         </section>
       </div>
     </>

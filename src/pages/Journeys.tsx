@@ -1,5 +1,6 @@
+import { LensHead } from '../components/Depth';
 import { Link } from 'react-router-dom';
-import { HowToRead, Icon, PageHead, PopulationChip, SectionHead, SourceNote } from '../components/ui';
+import { HowToRead, Icon, PopulationChip, SectionHead, SourceNote } from '../components/ui';
 import { useAtlas } from '../lib/data';
 import { useDocTitle } from '../lib/hooks';
 import { Heatmap } from '../viz/Charts';
@@ -13,7 +14,7 @@ export default function Journeys() {
 
   return (
     <div className="wrap page">
-      <PageHead kicker="השפעה · מסעות חיים" title="איפה משרד המשפטים פוגש אותי?" lede="רוב האנשים לא יודעים איזו יחידה במשרד עוסקת במה. הם יודעים מה קורה להם: קונים דירה, מאבדים אדם קרוב, נקלעים לחובות. כאן המשרד מסודר לפי אירועי החיים." />
+      <LensHead path="/journeys" lede="רוב האנשים לא יודעים איזו יחידה במשרד עוסקת במה. הם יודעים מה קורה להם: קונים דירה, מאבדים אדם קרוב, נקלעים לחובות. כאן המשרד מסודר לפי אירועי החיים." />
 
       <p className="disclaimer" role="note">
         <Icon name="info" /> {atlas.editorial.journeyDisclaimer}

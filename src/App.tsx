@@ -27,6 +27,7 @@ import Rights from './pages/Rights';
 import People from './pages/People';
 import DataAI from './pages/DataAI';
 import Person from './pages/Person';
+import Insights from './pages/Insights';
 
 function Guarded({ children }: { children: React.ReactNode }) {
   const loc = useLocation();
@@ -70,6 +71,7 @@ export default function App() {
             <Route path="/people" element={<People />} />
             <Route path="/person/:n" element={<Person />} />
             <Route path="/data-ai" element={<DataAI />} />
+            <Route path="/insights" element={<Insights />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           </Guarded>

@@ -1,6 +1,7 @@
+import { LensHead } from '../components/Depth';
 import { useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { HowToRead, Legend, PageHead, SourceNote, VizActions } from '../components/ui';
+import { HowToRead, Legend, SourceNote, VizActions } from '../components/ui';
 import { useAtlas } from '../lib/data';
 import { useDocTitle, useQueryState } from '../lib/hooks';
 import Network, { type NetLink, type NetNode } from '../viz/Network';
@@ -25,7 +26,7 @@ const LAYERS = ['topic', 'journey', 'population', 'value', 'process'] as const;
 const LAYER_LABEL: Record<string, string> = { topic: 'נושאים', journey: 'מסעות חיים', population: 'אוכלוסיות', value: 'ערכים', process: 'קשרי עבודה' };
 
 export default function Space() {
-  useDocTitle('מרחב הצדק');
+  useDocTitle('איך הכול מתחבר');
   const idx = useAtlas();
   const { atlas } = idx;
   const [layersQ, setLayersQ] = useQueryState('layers', 'topic,journey,process');
@@ -84,7 +85,7 @@ export default function Space() {
 
   return (
     <div className="wrap page">
-      <PageHead kicker="מרחב הצדק" title="איך הכול מתחבר" lede="גרף ידע אחד של היחידות, הנושאים, מסעות החיים, האוכלוסיות והערכים. הוסיפו והורידו שכבות כדי לראות קשרים שונים." />
+      <LensHead path="/space" lede="גרף ידע אחד של היחידות, הנושאים, מסעות החיים, האוכלוסיות והערכים. הוסיפו והורידו שכבות כדי לראות קשרים שונים." />
 
       <div className="toolbar">
         <span className="control">שכבות:</span>
@@ -96,7 +97,7 @@ export default function Space() {
           ))}
         </div>
         <span className="spacer" />
-        <VizActions target={() => ref.current} name="justice-atlas-space" title="מרחב הצדק: גרף הידע של משרד המשפטים" source="Justice Atlas" csv={() => [['מקור', 'יעד', 'סוג קשר', 'תיאור'], ...graph.links.map((l) => [graph.nodes.find((n) => n.id === l.source)?.label ?? '', graph.nodes.find((n) => n.id === l.target)?.label ?? '', LAYER_LABEL[l.kind ?? ''] ?? '', l.label ?? ''])]} />
+        <VizActions target={() => ref.current} name="justice-atlas-space" title="איך הכול מתחבר: גרף הידע של משרד המשפטים" source="Justice Atlas" csv={() => [['מקור', 'יעד', 'סוג קשר', 'תיאור'], ...graph.links.map((l) => [graph.nodes.find((n) => n.id === l.source)?.label ?? '', graph.nodes.find((n) => n.id === l.target)?.label ?? '', LAYER_LABEL[l.kind ?? ''] ?? '', l.label ?? ''])]} />
       </div>
 
       <div className="split">

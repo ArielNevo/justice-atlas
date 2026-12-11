@@ -1,11 +1,12 @@
+import { LensHead } from '../components/Depth';
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { PageHead, SectionHead, SourceNote } from '../components/ui';
+import { SectionHead, SourceNote } from '../components/ui';
 import { useAtlas } from '../lib/data';
 import { downloadCSV } from '../lib/exporting';
 import { fmtPct } from '../lib/format';
 import { useDocTitle } from '../lib/hooks';
-import { FORMAT_LABEL, SECTION_LABEL } from '../lib/labels';
+import { FORMAT_LABEL, METRIC_KEYS, METRIC_LABEL, SECTION_LABEL } from '../lib/labels';
 import type { SectionKey } from '../lib/types';
 import { Heatmap } from '../viz/Charts';
 
@@ -28,6 +29,17 @@ const PRINCIPLES = [
   'נושאים, אוכלוסיות, ערכים ומסעות חיים הם שכבה עריכתית שנבנתה לאטלס. היא מסומנת ככזו בכל מקום שמופיעה.',
 ];
 
+const FIELDS: [string, string, string][] = [
+  ['עובדים בפועל', 'מספר העובדים ביחידה בפועל (מצבה)', 'כרטיסייה, פרק כוח אדם'],
+  ['תקנים', 'מספר המשרות שאושרו ליחידה', 'כרטיסייה, פרק כוח אדם'],
+  ['תקציב ברוטו', 'התקציב המוצע לתכנית שהיחידה משויכת אליה, במיליוני ₪', 'הצעת התקציב, סעיף 08'],
+  ['שלמות %', 'כמה מפרקי הכרטיסייה מולאו', 'חישוב של האטלס'],
+  ['מדד: נפתחו / נסגרו / מלאי', 'תיקים או בקשות בשנה, וכמה נשארו פתוחים בסופה', 'כרטיסייה, פרק פעילות'],
+  ['מדד: עמידה ביעד', 'שיעור הטיפולים שהסתיימו בזמן שנקבע', 'כרטיסייה, פרק פעילות'],
+  ['מדד: שיעור דיגיטלי', 'שיעור הפניות שהוגשו או טופלו בערוץ דיגיטלי', 'כרטיסייה, פרק פעילות'],
+  ['ערך כפי שדווח', 'הטקסט המקורי מהכרטיסייה, לפני המרה למספר', 'כרטיסייה'],
+];
+
 export default function Data() {
   useDocTitle('נתונים ומקורות');
   const idx = useAtlas();
@@ -40,11 +52,23 @@ export default function Data() {
   const withCard = atlas.units.filter((u) => u.hasCard);
   const avg = withCard.reduce((s, u) => s + u.completeness, 0) / withCard.length;
 
+  const unitsCsv = () => [
+    ['id', 'יחידה', 'שם קצר', 'קבוצה', 'עובדים בפועל', 'תקנים', 'תקציב ברוטו (מיליוני ₪)', 'תכנית תקציב', 'שירותים', 'משימות 2026', 'יש כרטיסייה', 'שלמות %'],
+    ...atlas.units.map((u) => [u.id, u.name, u.short, idx.group.get(u.group)!.name, u.staff.actual ?? '', u.staff.standard ?? '', u.budget?.gross ?? '', u.budget?.code ?? '', u.services.length, u.doc?.tasks.length ?? '', u.hasCard ? 'כן' : 'לא', u.hasCard ? u.completeness : '']),
+  ];
+  const servicesCsv = () => {
+    const rows: (string | number)[][] = [['יחידה', 'שירות', 'שם בכרטיסייה', 'סוג', 'מדד', 'שנה', 'ערך', 'ערך כפי שדווח']];
+    for (const u of atlas.units)
+      for (const sv of u.services)
+        for (const k of METRIC_KEYS)
+          for (const [y, v] of Object.entries(sv.metrics[k] ?? {})) rows.push([u.short, sv.name, sv.nameOrig ?? sv.name, sv.kind === 'activity' ? 'פעילות' : 'מדד', METRIC_LABEL[k], y, v.v ?? '', v.raw]);
+    return rows;
+  };
   const csv = () => [['יחידה', 'קבוצה', 'קובץ כרטיסייה', 'סוג', 'עודכן', 'שלמות %', ...sections.map((k) => SECTION_LABEL[k])], ...atlas.units.map((u) => [u.name, idx.group.get(u.group)!.name, u.source?.file ?? 'אין', u.source ? FORMAT_LABEL[u.source.format] : '', u.source?.modified ?? '', u.hasCard ? u.completeness : '', ...sections.map((k) => (u.sections[k] ? 'כן' : 'לא'))])];
 
   return (
     <div className="wrap page">
-      <PageHead kicker="נתונים ומקורות" title="מאיפה הנתונים, ואיך לקרוא אותם" lede="האטלס הוא שכבת תצוגה מעל מקורות קיימים. כאן מפורטים המקורות, השיטה, ההגדרות, השלמות והפערים." />
+      <LensHead path="/data" lede="האטלס הוא שכבת תצוגה מעל מקורות קיימים. כאן מפורטים המקורות, השיטה, ההגדרות, השלמות והפערים." />
 
       <div className="grid g3">
         <div className="card">
@@ -174,22 +198,79 @@ export default function Data() {
               <tr>
                 <td style={{ fontWeight: 600 }}>מיקום גאוגרפי</td>
                 <td className="small">הכרטיסיות אינן כוללות פילוח של פעילות לפי מחוז או יישוב.</td>
-                <td className="small">לכן אין באטלס עדשת מפה. היא תתווסף כשיהיו נתונים גאוגרפיים.</td>
+                <td className="small">לכן אין באטלס מפה גאוגרפית. היא תתווסף כשיהיו נתונים גאוגרפיים.</td>
               </tr>
             </tbody>
           </table>
         </div>
       </section>
 
+      <section className="section anchor" id="download">
+        <SectionHead title="הורדת הנתונים" sub="שלושה קבצי CSV בקידוד UTF-8, כפי שהם מוצגים באטלס. ערך ריק פירושו &quot;לא דווח&quot;, ולא אפס." />
+        <div className="download-grid">
+          <button type="button" className="card download-card" onClick={() => downloadCSV(unitsCsv(), 'justice-atlas-units')}>
+            <b>יחידות</b>
+            <span className="small muted">{atlas.units.length} שורות: קבוצה, עובדים, תקנים, תקציב, שירותים ושלמות הכרטיסייה</span>
+          </button>
+          <button type="button" className="card download-card" onClick={() => downloadCSV(servicesCsv(), 'justice-atlas-services')}>
+            <b>שירותים ומדדים</b>
+            <span className="small muted">שורה לכל שירות, מדד ושנה ({atlas.units.reduce((n, u) => n + u.services.length, 0)} שירותים)</span>
+          </button>
+          <button type="button" className="card download-card" onClick={() => downloadCSV(csv(), 'justice-atlas-sources')}>
+            <b>מקורות</b>
+            <span className="small muted">קובץ הכרטיסייה של כל יחידה, תאריך העדכון והפרקים שמולאו</span>
+          </button>
+        </div>
+        <h3 className="dict-title">מילון שדות</h3>
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>שדה</th>
+                <th>משמעות</th>
+                <th>מקור</th>
+              </tr>
+            </thead>
+            <tbody>
+              {FIELDS.map((f) => (
+                <tr key={f[0]}>
+                  <td>
+                    <code>{f[0]}</code>
+                  </td>
+                  <td>{f[1]}</td>
+                  <td className="small muted">{f[2]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="card cite">
+          <b>איך לצטט</b>
+          <p>
+            Justice Atlas: משרד המשפטים בנתונים. יחידת ה-CDO, משרד המשפטים, {new Date(atlas.meta.builtAt).getFullYear()}. מבוסס על כרטיסיות היחידות (חילוץ {atlas.meta.extractedAt}).
+          </p>
+          <p className="small muted">שמות קצרים של שירותים וסיכומים בשפה פשוטה הם ניסוח עריכתי. השם המקורי מופיע בקובץ השירותים בעמודה "שם בכרטיסייה".</p>
+        </div>
+      </section>
+
       <section className="section anchor" id="glossary">
-        <SectionHead title="מילון מונחים" />
+        <SectionHead title="מילון מונחים" sub="המונחים שחוזרים באטלס, במילים פשוטות." />
         <div className="grid auto">
-          {atlas.ministry.glossary.map((g) => (
-            <div key={g.term} className="card" style={{ padding: 14 }}>
+          {atlas.editorial.glossary.map((g) => (
+            <div key={g.term} className="card" style={{ padding: 14 }} id={'term-' + g.term}>
               <b>{g.term}</b>
+              {g.plain && g.plain !== g.term && <span className="small muted"> · בפשטות: {g.plain}</span>}
               <div className="small muted">{g.definition}</div>
             </div>
           ))}
+          {atlas.ministry.glossary
+            .filter((g) => !atlas.editorial.glossary.some((e) => e.term === g.term))
+            .map((g) => (
+              <div key={g.term} className="card" style={{ padding: 14 }}>
+                <b>{g.term}</b>
+                <div className="small muted">{g.definition}</div>
+              </div>
+            ))}
         </div>
       </section>
 

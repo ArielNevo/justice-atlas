@@ -1,6 +1,9 @@
+import { Term } from '../components/Depth';
+import { big, millions } from '../lib/hebrew';
+import { LensHead } from '../components/Depth';
 import { useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { HowToRead, Legend, PageHead, SectionHead, Seg, SourceNote, Stat, VizActions } from '../components/ui';
+import { HowToRead, Legend, SectionHead, Seg, SourceNote, Stat, VizActions } from '../components/ui';
 import { useAtlas } from '../lib/data';
 import { fmt, fmtPct } from '../lib/format';
 import { useDocTitle } from '../lib/hooks';
@@ -62,7 +65,7 @@ export default function Overview() {
 
   return (
     <div className="wrap page">
-      <PageHead kicker="מבט־על" title="משרד המשפטים במבט־על" lede="ממה מורכב המשרד: חמש קבוצות של יחידות, כוח האדם שלהן, התקציב המוצע והיעדים האסטרטגיים. מכאן אפשר לצלול לכל יחידה." />
+      <LensHead path="/overview" lede="קבוצות היחידות, כוח האדם שלהן, התקציב והיעדים האסטרטגיים. מכאן אפשר לצלול לכל יחידה." />
 
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))' }}>
         {groups.map(({ g, units, staff, reported, services, tasks }) => (
@@ -127,7 +130,18 @@ export default function Overview() {
       </section>
 
       <section className="section">
-        <SectionHead title="התקציב המוצע ל-2026" sub="הצעת התקציב לפי תכנית (מיליוני ₪). זהו תקציב ברוטו, ואינו מופיע בכרטיסיות היחידות.">
+        <SectionHead
+          title="התקציב המוצע ל-2026"
+          sub={
+            <>
+              <b className="budget-head" title={`${sum.find((x) => x.item === 'תקציב ברוטו')?.value ?? ''} מיליון ₪`}>
+                {big(millions(sum.find((x) => x.item === 'תקציב ברוטו')?.value))} ₪ · <Term t="סעיף 08">סעיף 08</Term> כולל בתי המשפט
+              </b>
+              <br />
+              הצעת התקציב לפי תכנית (מיליוני ₪). זהו תקציב ברוטו של כל הסעיף, ואינו מופיע בכרטיסיות היחידות, ולכן אין כאן סכום של יחידות המשרד בלבד.
+            </>
+          }
+        >
           <Seg
             label="מדד תקציב"
             value={budgetBy}

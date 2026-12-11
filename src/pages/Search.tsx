@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { PageHead } from '../components/ui';
 import { useAtlas } from '../lib/data';
 import { useDocTitle, useQueryState } from '../lib/hooks';
-import { buildSearch } from '../lib/search';
+import { buildSearch, groupHits, typePlural } from '../lib/search';
 
 export default function Search() {
   useDocTitle('חיפוש');
@@ -11,11 +11,11 @@ export default function Search() {
   const search = useMemo(() => buildSearch(idx), [idx]);
   const [q, setQ] = useQueryState('q', '');
   const hits = useMemo(() => search(q, 200), [q, search]);
-  const types = [...new Set(hits.map((h) => h.type))];
+  const groups = useMemo(() => groupHits(hits, 50), [hits]);
 
   return (
     <div className="wrap page">
-      <PageHead kicker="חיפוש" title="חיפוש באטלס" lede="בכל היחידות, השירותים, משימות 2026, הנושאים, מסעות החיים, האוכלוסיות, הערכים והמונחים." />
+      <PageHead kicker="חיפוש" title="מה אתם מחפשים?" lede="בכל היחידות, האנשים, השירותים, הנושאים, מסעות החיים, הזכויות, התובנות והמונחים. התוצאות מקובצות לפי סוג." />
       <div className="search-box" style={{ maxWidth: 760 }}>
         <label htmlFor="q" className="sr-only">
           מה לחפש
@@ -24,28 +24,40 @@ export default function Search() {
       </div>
       {q.trim().length >= 2 && (
         <p className="small muted" style={{ marginTop: 12 }}>
-          {hits.length} תוצאות{types.length ? ': ' + types.map((t) => `${hits.filter((h) => h.type === t).length} ${t}`).join(' · ') : ''}
+          {hits.length} תוצאות{groups.length ? ': ' : ''}
+          {groups.map((g, i) => (
+            <span key={g.type}>
+              {i > 0 && ' · '}
+              <a href={'#g-' + i} onClick={(e) => (e.preventDefault(), document.getElementById('g-' + i)?.scrollIntoView({ behavior: 'smooth' }))}>
+                {g.hits.length} {typePlural(g.type)}
+              </a>
+            </span>
+          ))}
         </p>
       )}
-      <div className="card" style={{ padding: 0, marginTop: 12, maxWidth: 900 }}>
-        {q.trim().length < 2 ? (
-          <div className="result muted">הקלידו לפחות שתי אותיות.</div>
-        ) : hits.length === 0 ? (
-          <div className="result muted">לא נמצאו תוצאות ל"{q}". נסו מילה אחרת, או חלק ממנה.</div>
-        ) : (
-          hits.map((h, i) => (
-            <Link key={i} to={h.href} className="result">
-              <span>
-                <span className="tag" style={{ marginInlineEnd: 8 }}>
-                  {h.type}
-                </span>
-                <b>{h.title}</b>
-              </span>
-              <span className="small muted">{h.snippet ?? h.sub}</span>
-            </Link>
-          ))
-        )}
-      </div>
+      {q.trim().length < 2 ? (
+        <div className="card result muted" style={{ marginTop: 12, maxWidth: 900 }}>
+          הקלידו לפחות שתי אותיות. אפשר גם מילים מהיומיום, כמו "טאבו", "ירושה" או "סניגוריה".
+        </div>
+      ) : hits.length === 0 ? (
+        <div className="card result muted" style={{ marginTop: 12, maxWidth: 900 }}>
+          לא נמצאו תוצאות ל"{q}". נסו מילה אחרת, או חלק ממנה.
+        </div>
+      ) : (
+        groups.map((g, gi) => (
+          <section key={g.type} id={'g-' + gi} className="anchor" style={{ maxWidth: 900, marginTop: 18 }}>
+            <h2 className="search-group-h">{typePlural(g.type)}</h2>
+            <div className="card" style={{ padding: 0 }}>
+              {g.hits.map((h, i) => (
+                <Link key={i} to={h.href} className="result">
+                  <b>{h.title}</b>
+                  <span className="small muted">{h.snippet ?? h.sub}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        ))
+      )}
     </div>
   );
 }

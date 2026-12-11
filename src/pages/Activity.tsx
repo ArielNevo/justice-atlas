@@ -1,6 +1,7 @@
+import { LensHead } from '../components/Depth';
 import { useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { HowToRead, Legend, PageHead, SectionHead, SourceNote, VizActions } from '../components/ui';
+import { HowToRead, Legend, SectionHead, SourceNote, VizActions } from '../components/ui';
 import { useAtlas } from '../lib/data';
 import { fmt, fmtCompact, fmtPct, showValue } from '../lib/format';
 import { useDocTitle, useQueryState } from '../lib/hooks';
@@ -79,7 +80,7 @@ export default function Activity() {
 
   return (
     <div className="wrap page">
-      <PageHead kicker="עדשת הפעילות" title="מה המשרד עושה, ובאיזה קצב" lede="כל נקודה היא שירות מתוך כרטיסיות היחידות. ציר אחד מראה היקף, השני את קצב הסגירה, השיעור הדיגיטלי, העמידה ביעד או שביעות הרצון." />
+      <LensHead path="/activity" lede="כל נקודה היא שירות מתוך כרטיסיות היחידות. ציר אחד מראה היקף, השני את קצב הסגירה, השיעור הדיגיטלי, העמידה ביעד או שביעות הרצון." />
 
       <div className="toolbar">
         <label className="control">

@@ -1,3 +1,4 @@
+import { conclusion as concl } from '../lib/conclusions';
 // רכיבי "קודם פשוט, אחר כך עמוק": שלוש רמות, ⓘ להסתייגויות, מונחים, פירורי לחם וצעד הבא.
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
@@ -356,5 +357,39 @@ export function SourceIcon({ text }: { text: ReactNode }) {
         <Icon name="source" /> {text}
       </span>
     </Info>
+  );
+}
+
+/* ---------- כותרת עדשה: פירורי לחם, השאלה ככותרת, משפט מסקנה ---------- */
+
+export function LensHead({ path, conclusion, lede, children }: { path: string; conclusion?: ReactNode; lede?: ReactNode; children?: ReactNode }) {
+  const { atlas } = useAtlas();
+  let fam: (typeof atlas.editorial.families)[number] | undefined;
+  let lens: { q: string; name: string } | undefined;
+  for (const f of atlas.editorial.families) {
+    const l = [f.gate, ...f.lenses].find((x) => x && x.to.split('?')[0] === path);
+    if (l) {
+      fam = f;
+      lens = l;
+    }
+  }
+  if (path === '/space') lens = { q: 'איך הכול מתחבר?', name: 'מפה מחברת' };
+  if (path === '/data') lens = { q: 'מאיפה הנתונים, ועד כמה אפשר לסמוך עליהם?', name: 'נתונים ומקורות' };
+  if (path === '/insights') lens = { q: 'מה בולט בנתונים?', name: 'תובנות' };
+  const crumbs = useFamilyCrumb(path);
+  const idx = useAtlas();
+  const auto = conclusion === undefined ? concl(path, idx) : conclusion;
+  return (
+    <header className="page-head lens-head">
+      <div className="page-toolbar">
+        <Breadcrumbs items={crumbs.map((c, i) => (i === crumbs.length - 1 ? { label: c.label } : c))} />
+        {children}
+      </div>
+      <RouteProgress />
+      <div className="kicker lens-kicker">{fam ? `${fam.name} · ${lens?.name}` : lens?.name}</div>
+      <h1>{lens?.q}</h1>
+      {auto && <p className="lens-conclusion">{auto}</p>}
+      {lede && <p className="lede">{lede}</p>}
+    </header>
   );
 }

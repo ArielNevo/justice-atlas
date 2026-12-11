@@ -33,3 +33,5 @@ export function PerspectiveProvider({ children }: { children: ReactNode }) {
 }
 
 export const usePerspective = () => useContext(PerspectiveCtx);
+
+export const P_ICON: Record<PerspectiveId, string> = { gov: 'landmark', employee: 'users', citizen: 'home', research: 'flask' };

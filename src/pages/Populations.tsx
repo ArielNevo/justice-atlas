@@ -1,5 +1,6 @@
+import { LensHead } from '../components/Depth';
 import { Link } from 'react-router-dom';
-import { HowToRead, PageHead, SectionHead, ShareButton, SourceNote, TopicChip } from '../components/ui';
+import { HowToRead, SectionHead, ShareButton, SourceNote, TopicChip } from '../components/ui';
 import { useAtlas } from '../lib/data';
 import { fmt } from '../lib/format';
 import { useDocTitle, useQueryState } from '../lib/hooks';
@@ -18,9 +19,9 @@ export default function Populations() {
 
   return (
     <div className="wrap page">
-      <PageHead kicker="עדשת האוכלוסיות" title="למי המשרד נותן מענה" lede="15 קבוצות באוכלוסייה, ואילו יחידות, נושאים ומסעות חיים פוגשים כל אחת מהן. בחרו קבוצה מהרשימה." />
+      <LensHead path="/populations" lede="קבוצות באוכלוסייה, ואילו יחידות, נושאים ומסעות חיים פוגשים כל אחת מהן. בחרו קבוצה מהרשימה." />
 
-      <div className="grid" style={{ gridTemplateColumns: 'minmax(240px, 320px) minmax(0, 1fr)', gap: 20, alignItems: 'start' }}>
+      <div className="grid pop-layout">
         <div className="card" style={{ padding: 14 }}>
           <BarList
             rows={[...atlas.populations]

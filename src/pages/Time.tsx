@@ -1,6 +1,7 @@
+import { LensHead } from '../components/Depth';
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { HowToRead, Legend, PageHead, SectionHead, Seg, SourceNote, TASK_STATUS, VizActions } from '../components/ui';
+import { HowToRead, Legend, SectionHead, Seg, SourceNote, TASK_STATUS, VizActions } from '../components/ui';
 import { useAtlas } from '../lib/data';
 import { fmt, fmtSigned } from '../lib/format';
 import { useDocTitle, useQueryState } from '../lib/hooks';
@@ -67,7 +68,7 @@ export default function Time() {
 
   return (
     <div className="wrap page">
-      <PageHead kicker="עדשת הזמן" title="מה השתנה, ומה בדרך" lede="שלוש שכבות זמן: השינוי בהיקפי השירות בין 2024 ל-2025, תכנית העבודה של 2026, והאירועים שהיחידות צופות ל-2027." />
+      <LensHead path="/time" lede="שלוש שכבות זמן: השינוי בהיקפי השירות בין 2024 ל-2025, תכנית העבודה של 2026, והאירועים שהיחידות צופות ל-2027." />
 
       <section>
         <SectionHead title="השינוי בהיקף, 2024←2025" sub="כל קו הוא שירות. נקודת המוצא היא 100, כך שאפשר להשוות שירותים בגדלים שונים.">

@@ -1,7 +1,7 @@
 import type { Index } from './data';
 
 export interface Hit {
-  type: 'יחידה' | 'שירות' | 'נושא' | 'מסע חיים' | 'אוכלוסייה' | 'ערך ציבורי' | 'מונח' | 'משימה 2026' | 'זכות' | 'מנהל/ת' | 'לשונית' | 'נתונים ו-AI';
+  type: 'יחידה' | 'שירות' | 'נושא' | 'מסע חיים' | 'אוכלוסייה' | 'ערך ציבורי' | 'מונח' | 'משימה 2026' | 'זכות' | 'מנהל/ת' | 'לשונית' | 'נתונים ו-AI' | 'תובנה';
   title: string;
   sub: string;
   href: string;
@@ -17,6 +17,9 @@ export const norm = (s: string) =>
     .replace(/["'״׳`]/g, '')
     .replace(/[ךםןףץ]/g, (c) => ({ ך: 'כ', ם: 'מ', ן: 'נ', ף: 'פ', ץ: 'צ' })[c]!)
     .replace(/[-–—_/]/g, ' ')
+    // שני האיותים של אותה מילה נחשבים זהים: סניגוריה/סנגוריה, וועדה/ועדה
+    .replace(/סניגור/g, 'סנגור')
+    .replace(/(^|\s)וועד/g, '$1ועד')
     .toLowerCase();
 
 interface Doc {
@@ -32,13 +35,14 @@ interface Doc {
 
 export function buildSearch(idx: Index) {
   const docs: Doc[] = [];
-  const add = (type: Hit['type'], title: string, sub: string, href: string, body: string, boost = 1) =>
-    docs.push({ type, title, sub, href, key: norm(title), body: norm(body), rawBody: body, boost });
+  const add = (type: Hit['type'], title: string, sub: string, href: string, body: string, boost = 1, aliases: string[] = []) =>
+    docs.push({ type, title, sub, href, key: norm([title, ...aliases].join(' | ')), body: norm(body), rawBody: body, boost });
+  const syn = idx.atlas.editorial.synonyms;
 
   for (const u of idx.atlas.units) {
     const g = idx.group.get(u.group)!;
-    add('יחידה', u.name, `${g.name}${u.hasCard ? '' : ' · אין כרטיסייה'}`, '/unit/' + u.id, [u.short, u.cardName, u.mission, u.doc?.mission, u.doc?.scope, u.mainServices.join(' ')].filter(Boolean).join(' '), 3);
-    for (const s of u.services) add('שירות', s.name, u.short, `/unit/${u.id}#svc-${s.id.split(':')[1]}`, [s.source, s.richText?.replace(/<[^>]+>/g, ' ')].filter(Boolean).join(' '), 2);
+    add('יחידה', u.name, `${g.name}${u.hasCard ? '' : ' · אין כרטיסייה'}`, '/unit/' + u.id, [u.summaryPlain, u.cardName, u.mission, u.doc?.mission, u.doc?.scope, u.mainServices.join(' ')].filter(Boolean).join(' '), 3, [u.short, ...(syn[u.id] ?? [])]);
+    for (const s of u.services) add('שירות', s.name, u.short, `/unit/${u.id}#svc-${s.id.split(':')[1]}`, [s.source, s.richText?.replace(/<[^>]+>/g, ' ')].filter(Boolean).join(' '), 2, s.nameOrig ? [s.nameOrig] : []);
     for (const t of u.doc?.tasks ?? []) add('משימה 2026', t.task, `${u.short} · ${t.status || 'ללא סטטוס'}`, `/unit/${u.id}#tasks`, '', 1);
   }
   for (const t of idx.atlas.topics) add('נושא', t.name, idx.domain.get(t.domain)?.name ?? '', '/topic/' + t.id, t.description + ' ' + t.frameworks.join(' '), 2.5);
@@ -49,8 +53,11 @@ export function buildSearch(idx: Index) {
   add('לשונית', 'הזכויות שאנחנו שומרים', 'סיפור המשרד, גלגל הזכויות ומפת המשרד בזום', '/rights', st.lead + ' מבנה ארגוני מפה זום', 2);
   add('לשונית', 'האנשים', 'מנהלות ומנהלי היחידות', '/people', 'מנהלים מנהל דיוקן', 2);
   add('לשונית', 'נתונים ובינה מלאכותית', 'כיווני הפעולה של יחידת ה-CDO', '/data-ai', st.cdo.lead + ' מדידה דאטה אנליטיקה בינה מלאכותית', 2);
+  for (const f of idx.atlas.editorial.families) for (const l of [f.gate, ...f.lenses]) if (l) add('לשונית', l.q, `${f.name} · ${l.name}`, l.to, l.name, 1.8, [l.name]);
   for (const r of st.rights) add('זכות', r.name, r.promise, '/rights?r=' + r.id, r.how, 2.5);
-  for (const m of st.managers) if (m.name && !m.hidden) add('מנהל/ת', m.name, `${m.role ?? ''} · ${m.unitName}`, m.unit ? '/unit/' + m.unit : '/data-ai', m.unitName, 2.2);
+  for (const m of st.managers) if (m.name && !m.hidden) add('מנהל/ת', m.name, `${m.role ?? ''} · ${m.unit ? idx.unit.get(m.unit)?.short ?? m.unitName : m.unitName}`, '/person/' + m.n, `${m.unitName} ${m.unit ? idx.unit.get(m.unit)?.name ?? '' : ''} ${m.unit ? (syn[m.unit] ?? []).join(' ') : ''}`, 2.2);
+  for (const i of idx.atlas.insights) add('תובנה', i.title, i.text, '/insights#' + i.id, `${i.kicker} ${i.text}`, 1.5);
+  for (const g of idx.atlas.editorial.glossary) add('מונח', g.term, g.definition, '/data#glossary', g.definition, 1.5, g.also);
   for (const e of st.cdo.entries) add('נתונים ו-AI', e.text.slice(0, 80), idx.unit.get(e.unit)?.short ?? '', '/data-ai', e.text, 1);
   for (const g of idx.atlas.ministry.glossary) add('מונח', g.term, g.definition, '/data#glossary', g.definition, 1.5);
 
@@ -82,4 +89,16 @@ export function buildSearch(idx: Index) {
     }
     return hits.sort((a, b) => b.score - a.score).slice(0, limit);
   };
+}
+
+/** סדר הקבוצות בתוצאות */
+export const TYPE_ORDER: Hit['type'][] = ['יחידה', 'מנהל/ת', 'שירות', 'נושא', 'מסע חיים', 'זכות', 'אוכלוסייה', 'ערך ציבורי', 'תובנה', 'לשונית', 'מונח', 'משימה 2026', 'נתונים ו-AI'];
+const PLURAL: Partial<Record<Hit['type'], string>> = { יחידה: 'יחידות', 'מנהל/ת': 'אנשים', שירות: 'שירותים', נושא: 'נושאים', 'מסע חיים': 'מסעות חיים', זכות: 'זכויות', אוכלוסייה: 'אוכלוסיות', 'ערך ציבורי': 'ערכים', תובנה: 'תובנות', לשונית: 'עמודים', מונח: 'מונחים', 'משימה 2026': 'משימות 2026' };
+export const typePlural = (t: Hit['type']) => PLURAL[t] ?? t;
+
+/** תוצאות מקובצות לפי סוג, עד `per` בכל קבוצה */
+export function groupHits(hits: Hit[], per = 3): { type: Hit['type']; hits: Hit[] }[] {
+  const by = new Map<Hit['type'], Hit[]>();
+  for (const h of hits) (by.get(h.type) ?? by.set(h.type, []).get(h.type)!).push(h);
+  return TYPE_ORDER.filter((t) => by.has(t)).map((t) => ({ type: t, hits: by.get(t)!.slice(0, per) }));
 }

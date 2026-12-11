@@ -1,6 +1,7 @@
+import { LensHead } from '../components/Depth';
 import { useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { HowToRead, Legend, PageHead, Seg, SourceNote, UnitChip, VizActions } from '../components/ui';
+import { HowToRead, Legend, Seg, SourceNote, UnitChip, VizActions } from '../components/ui';
 import { useAtlas } from '../lib/data';
 import { fmt } from '../lib/format';
 import { useDocTitle, useQueryState } from '../lib/hooks';
@@ -24,7 +25,7 @@ export default function Topics() {
 
   return (
     <div className="wrap page">
-      <PageHead kicker="עדשת הנושאים" title="מרחב הנושאים של הצדק" lede="24 נושאים בחמישה תחומים. נושאים קרובים זה לזה כשאותן יחידות עוסקות בשניהם. כך רואים איפה המשרד פועל כמקשה אחת, ואיפה יש תחום שעומד לבדו." />
+      <LensHead path="/topics" lede="נושאים קרובים זה לזה כשאותן יחידות עוסקות בשניהם. כך רואים איפה המשרד פועל כמקשה אחת, ואיפה יש תחום שעומד לבדו." />
 
       <div className="toolbar">
         <Seg
