@@ -94,7 +94,7 @@ export function useDepth(): [Depth, (d: Depth) => void] {
 const LEVEL_NAMES: Record<Depth, string> = { 1: 'להבין', 2: 'להעמיק', 3: 'לחקור' };
 
 /** שלוש רמות באותו דף: להבין (תמיד גלוי), להעמיק, לחקור. כל הדפים מתנהגים אותו דבר. */
-export function Layered({ level1, level2, level3, label2 = 'להעמיק', label3 = 'לנתונים המלאים' }: { level1: ReactNode; level2?: ReactNode; level3?: ReactNode; label2?: string; label3?: string }) {
+export function Layered({ level1, level2, level3, label2 = 'להעמיק', label3 = 'לנתונים המלאים' }: { level1?: ReactNode; level2?: ReactNode; level3?: ReactNode; label2?: string; label3?: string }) {
   const [depth, setDepth] = useDepth();
   const ref2 = useRef<HTMLDivElement>(null);
   const ref3 = useRef<HTMLDivElement>(null);
@@ -111,7 +111,7 @@ export function Layered({ level1, level2, level3, label2 = 'להעמיק', label
           </button>
         ))}
       </nav>
-      <div className="level level-1">{level1}</div>
+      {level1 && <div className="level level-1">{level1}</div>}
       {level2 && depth < 2 && (
         <button type="button" className="deeper" onClick={() => openTo(2)}>
           {label2} <span aria-hidden>←</span>

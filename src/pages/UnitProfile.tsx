@@ -10,20 +10,9 @@ import type { Service, Unit, SectionKey } from '../lib/types';
 import NotFound from './NotFound';
 import { RightBadge, UnitEmblem } from '../components/Emblem';
 import { VaultImg } from '../components/Vault';
-
-const NAV = [
-  ['about', 'ייעוד'],
-  ['services', 'שירותים'],
-  ['unit-metrics', 'מדדי היחידה'],
-  ['intl', 'מדדים בין-לאומיים'],
-  ['hr', 'כוח אדם'],
-  ['budget', 'תקציב'],
-  ['events', 'אירועים 2027'],
-  ['analysis', 'ניתוח ופערים'],
-  ['tasks', 'תכנית 2026'],
-  ['links', 'קשרים'],
-  ['sources', 'מקורות'],
-] as const;
+import { Breadcrumbs, EditorialTag, Info, Layered, NextSteps, RouteProgress, Term, useDepth } from '../components/Depth';
+import { usePerspective } from '../lib/perspective';
+import { big, pct0 } from '../lib/hebrew';
 
 function years(s: Service) {
   const ys = new Set<string>();
@@ -42,6 +31,11 @@ function ServiceCard({ s, n }: { s: Service; n: number }) {
         <div>
           <div className="tiny muted">שירות {n}</div>
           <h3>{s.name}</h3>
+          {s.nameOrig && (
+            <div className="tiny muted">
+              בכרטיסייה: {s.nameOrig} {s.editorialName && <EditorialTag title="שם קצר לתצוגה שנכתב לאטלס. השם המקורי מופיע לידו." />}
+            </div>
+          )}
         </div>
         <div className="chips">
           <Link className="chip" to={'/activity?a=' + s.activity}>
@@ -129,13 +123,22 @@ export default function UnitProfile() {
   const idx = useAtlas();
   const loc = useLocation();
   const u = idx.unit.get(id);
+  const { showStaff } = usePerspective();
+  const [depth, setDepth] = useDepth();
   useDocTitle(u?.short ?? 'יחידה');
 
+  // קישור עמוק לשירות או לפרק (למשל #svc-3) פותח את הרמה שבה הוא נמצא
   useEffect(() => {
     if (!loc.hash) return;
-    const el = document.getElementById(loc.hash.slice(1));
-    if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
-  }, [loc.hash, id]);
+    const k = loc.hash.slice(1);
+    const need = /^(svc-|services|links|numbers|tasks|unit-metrics|events)/.test(k) ? 2 : /^(about|intl|budget|analysis|sources|fixes|hr)/.test(k) ? 3 : 1;
+    if (need > depth) {
+      setDepth(need as 2 | 3);
+      return;
+    }
+    const el = document.getElementById(k);
+    if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+  }, [loc.hash, id, depth]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!u) return <NotFound what="יחידה" />;
 
@@ -163,31 +166,42 @@ export default function UnitProfile() {
     <>
       <section className="profile-hero" style={{ ['--group' as string]: g.color }}>
         <div className="wrap">
-          <nav className="crumbs" aria-label="פירורי לחם">
-            <Link to="/units">יחידות</Link> <span aria-hidden>‹</span> <Link to={'/units?group=' + g.id}>{g.name}</Link>
-          </nav>
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 20, flexWrap: 'wrap', alignItems: 'flex-start', marginTop: 10 }}>
-            <div style={{ maxWidth: 860 }}>
+          <Breadcrumbs items={[{ label: 'מבנה', to: '/#family-structure' }, { label: 'יחידות', to: '/units' }, { label: g.name, to: '/units?group=' + g.id }, { label: u.short }]} />
+          <RouteProgress />
+          <div className="unit-top">
+            <div className="unit-understand">
               <div className="row gap-s" style={{ alignItems: 'center', gap: 14 }}>
                 <UnitEmblem unit={u} size={64} />
                 <h1>{u.name}</h1>
               </div>
-              {u.cardName && u.cardName !== u.name && <p className="muted" style={{ margin: '6px 0 0' }}>בכרטיסייה: {u.cardName}</p>}
-              {u.story && <p className="guard">{u.story.guard}</p>}
-              {u.doc?.mission && <p className="lede" style={{ marginTop: 10 }}>{u.doc.mission.replace(/\s*\[[^\]]+\]/g, '')}</p>}
+              {u.cardName && u.cardName !== u.name && u.cardName !== u.textFixes.find((f) => f.field === 'name')?.from && <p className="muted" style={{ margin: '6px 0 0' }}>בכרטיסייה: {u.cardName}</p>}
+              <p className="unit-plain">
+                {u.summaryPlain ?? u.doc?.mission?.replace(/\s*\[[^\]]+\]/g, '') ?? u.mission}
+                {u.summaryPlain && <EditorialTag title="משפט בשפה פשוטה שנכתב לאטלס לפי ייעוד היחידה בכרטיסייה. הייעוד כפי שדווח מופיע ברמה 3." />}
+              </p>
+              {u.keyTopics.length > 0 && (
+                <div className="chips key-topics" aria-label="נושאים מרכזיים">
+                  {u.keyTopics.map((t) => (
+                    <TopicChip key={t} id={t} />
+                  ))}
+                </div>
+              )}
               <UnitIdentity unit={u} />
             </div>
-            <div className="chips" style={{ gap: 8 }}>
-              <ShareButton />
-              {u.services.length > 0 && (
-                <button type="button" className="btn small" onClick={exportUnit}>
-                  <Icon name="download" />
-                  נתוני השירותים (CSV)
+            <div className="unit-side">
+              <Highlight u={u} />
+              <div className="chips" style={{ gap: 8 }}>
+                <ShareButton />
+                {u.services.length > 0 && (
+                  <button type="button" className="btn small" onClick={exportUnit}>
+                    <Icon name="download" />
+                    נתוני השירותים (CSV)
+                  </button>
+                )}
+                <button type="button" className="btn small" onClick={() => window.print()}>
+                  הדפסה
                 </button>
-              )}
-              <button type="button" className="btn small" onClick={() => window.print()}>
-                הדפסה
-              </button>
+              </div>
             </div>
           </div>
           {!u.hasCard && (
@@ -195,102 +209,26 @@ export default function UnitProfile() {
               ליחידה הזו אין כרטיסייה בסבב הנוכחי{u.outsideRound ? ' (היא מחוץ לסבב הכרטיסיות)' : ''}. כל מה שמוצג כאן מגיע ממסמך הידע המרכז ומהמיפוי העריכתי.
             </div>
           )}
-          <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', marginTop: 22 }}>
-            <Stat value={u.staff.actual != null ? fmt(u.staff.actual, 0) : '—'} label="עובדים בפועל" meta={u.staff.actual != null ? 'כרטיסייה, 2026' : 'לא דווח'} accent={false} />
-            <Stat value={u.staff.standard != null ? fmt(u.staff.standard) : '—'} label="תקנים" meta={u.staff.vacancyRate != null ? `${fmtPct(u.staff.vacancyRate)} לא מאויש` : 'לא דווח'} accent={false} />
-            <Stat value={u.services.length} label="שירותים בכרטיסייה" meta={`${u.services.filter((s) => s.hasData).length} עם נתוני היקף`} accent={false} />
-            <Stat value={u.budget?.gross != null ? fmt(u.budget.gross) : '—'} label="תקציב ברוטו (מ׳ ₪)" meta={u.budget ? (u.budget.shared ? `תכנית ${u.budget.code}, משותפת` : `תכנית ${u.budget.code} · הצעת 2026`) : 'אין תכנית נפרדת'} accent={false} />
-            <Stat value={tasks.length} label="משימות 2026" meta="מסמך הידע המרכז" accent={false} />
-            <Stat value={u.hasCard ? fmtPct(u.completeness, 0) : '—'} label="שלמות הכרטיסייה" meta="חלק הפרקים שמולאו" accent={false} />
-          </div>
-          <div className="chips" style={{ marginTop: 18 }}>
-            {u.topics.map((t) => (
-              <TopicChip key={t} id={t} />
-            ))}
-          </div>
         </div>
       </section>
 
-      <nav className="profile-nav" aria-label="פרקי הפרופיל">
-        <div className="wrap">
-          {NAV.map(([k, l]) => (
-            <a
-              key={k}
-              href={`#/unit/${u.id}#${k}`}
-              onClick={(e) => {
-                e.preventDefault();
-                document.getElementById(k)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }}
-            >
-              {l}
-            </a>
-          ))}
-        </div>
-      </nav>
-
-      <div className="wrap">
-        <section {...anchor('about')}>
-          <SectionHead title="ייעוד ותחומי פעילות" sub="כפי שהיחידה תיארה את עצמה בכרטיסייה" />
-          <div className="grid" style={{ gridTemplateColumns: 'minmax(0, 2fr) minmax(260px, 1fr)', gap: 16 }}>
-            <div className="card pad-l">
-              {u.banner && <p style={{ fontWeight: 600, color: 'var(--ink)' }}>{u.banner}</p>}
-              {u.mission ? (
-                <div style={{ fontSize: '0.98rem' }}>
-                  <LongText text={u.mission} />
-                </div>
-              ) : (
-                <SectionMissing u={u} k="general" what="תיאור ייעוד" />
-              )}
-              {u.employeeText && (
-                <p className="small muted" style={{ marginTop: 14 }}>
-                  מספר עובדים כפי שנכתב בכרטיסייה: <b className="num">{u.employeeText}</b>
-                </p>
-              )}
-            </div>
-            <div style={{ display: 'grid', gap: 16, alignContent: 'start' }}>
-              <div className="card">
-                <h4>שירותים עיקריים</h4>
-                {u.mainServices.length ? (
-                  <ul className="small" style={{ paddingInlineStart: 18, margin: '8px 0 0' }}>
-                    {u.mainServices.map((s) => (
-                      <li key={s}>{s}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="small muted">לא פורטו בכרטיסייה.</p>
-                )}
-              </div>
-              {u.doc && (u.doc.scope || u.doc.notes.length > 0) && (
-                <div className="card">
-                  <h4>היקף ותקציב לפי מסמך הידע</h4>
-                  {u.doc.scope && <p className="small prewrap" style={{ marginTop: 8 }}>{u.doc.scope}</p>}
-                  {u.doc.notes.map((n) => (
-                    <p key={n} className="tiny muted">
-                      {n}
-                    </p>
-                  ))}
-                </div>
-              )}
-              <div className="card">
-                <h4>אוכלוסיות וערכים</h4>
-                <div className="chips" style={{ marginTop: 8 }}>
-                  {u.populations.map((p) => (
-                    <PopulationChip key={p} id={p} />
-                  ))}
-                </div>
-                <div className="chips" style={{ marginTop: 8 }}>
-                  {u.values.map((v) => (
-                    <ValueChip key={v} id={v} />
-                  ))}
-                </div>
-                <p className="tiny muted" style={{ marginTop: 8, marginBottom: 0 }}>
-                  נושאים, אוכלוסיות וערכים הם מיפוי עריכתי של האטלס, ולא חלק מהכרטיסייה.
-                </p>
-              </div>
-            </div>
+      <div className="wrap unit-layers">
+        <Layered
+          label2="להעמיק: שירותים, מסעות וקשרים"
+          label3="לנתונים המלאים: כל שדות הכרטיסייה"
+          level2={
+            <>
+              <section className="section anchor" id="numbers">
+                <SectionHead title="במספרים" sub="מה היחידה דיווחה, ומה חסר" />
+          <div className="grid unit-stats">
+            {showStaff && <Stat value={u.staff.actual != null ? fmt(u.staff.actual, 0) : 'לא דווח'} label={<Term t="מצבה">עובדים בפועל</Term>} meta={u.staff.actual != null ? 'כרטיסייה, 1.7.2026' : 'היחידה לא מסרה'} accent={false} />}
+            {showStaff && <Stat value={u.staff.standard != null ? fmt(u.staff.standard) : 'לא דווח'} label={<Term t="תקן">תקנים</Term>} meta={u.staff.vacancyRate != null ? `${fmtPct(u.staff.vacancyRate)} לא מאויש` : 'היחידה לא מסרה'} accent={false} />}
+            <Stat value={u.services.length} label="שירותים בכרטיסייה" meta={`${u.services.filter((s) => s.hasData).length} עם נתוני היקף`} accent={false} />
+            {showStaff && <Stat value={u.budget?.gross != null ? fmt(u.budget.gross) : '—'} label="תקציב ברוטו (מ׳ ₪)" meta={u.budget ? (u.budget.shared ? `תכנית ${u.budget.code}, משותפת` : `תכנית ${u.budget.code} · הצעת 2026`) : 'אין תכנית נפרדת'} accent={false} />}
+            {showStaff && <Stat value={tasks.length} label="משימות 2026" meta="מסמך הידע המרכז" accent={false} />}
+            <Stat value={u.hasCard ? fmtPct(u.completeness, 0) : '—'} label="שלמות הכרטיסייה" meta="חלק הפרקים שמולאו" accent={false} />
           </div>
-        </section>
-
+              </section>
         <section {...anchor('services')}>
           <SectionHead title="שירותים ונתוני פעילות" sub="כל הנתונים כפי שנמסרו בכרטיסייה. ערך שאינו מספר מוצג כטקסט המקורי. קצב הסגירה הוא חישוב של האטלס." />
           {u.services.length ? (
@@ -303,77 +241,75 @@ export default function UnitProfile() {
             <SectionMissing u={u} k="services" what="פירוט שירותים" />
           )}
         </section>
-
-        <section {...anchor('unit-metrics')}>
-          <SectionHead title="מדדי היחידה" sub="מדדים שהיחידה בחרה למדוד את עצמה, עם היעד שהגדירה" />
-          {u.unitMetrics.length ? (
-            <div className="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>מדד</th>
-                    <th>יעד</th>
-                    {umYears.map((y) => (
-                      <th key={y} className="n">
-                        {y}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {u.unitMetrics.map((m, i) => (
-                    <tr key={i}>
-                      <td>{m.name}</td>
-                      <td>{m.target || <span className="muted">—</span>}</td>
-                      {umYears.map((y) => (
-                        <td key={y} className="n">
-                          {m.values[y] ? (m.values[y].status === 'num' ? showValue(m.values[y]) : <span className="muted">{m.values[y].raw}</span>) : <span className="muted">—</span>}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+        {u.populations.length > 0 && (
+          <section className="section anchor" id="populations">
+            <SectionHead title="למי היחידה נותנת מענה" sub="אוכלוסיות שהיחידה משרתת, לפי המיפוי העריכתי של האטלס" />
+            <div className="chips">
+              {u.populations.map((p) => (
+                <PopulationChip key={p} id={p} />
+              ))}
             </div>
-          ) : (
-            <SectionMissing u={u} k="unitMetrics" what="מדדי יחידה" />
-          )}
-        </section>
-
-        <section {...anchor('intl')}>
-          <SectionHead title="מדדים בין-לאומיים" sub="מיקום היחידה או התחום שלה במדדים בין-לאומיים, לפי הכרטיסייה" />
-          {u.intl.length ? (
-            <div className="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>מדד</th>
-                    <th>ציון</th>
-                    <th>סולם</th>
-                    <th>מיקום</th>
-                    <th>פרטים</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {u.intl.map((m, i) => (
-                    <tr key={i}>
-                      <td style={{ fontWeight: 600 }}>{m.name}</td>
-                      <td className="n">{m.score || '—'}</td>
-                      <td>{m.scale || '—'}</td>
-                      <td>{m.position || '—'}</td>
-                      <td className="small">{m.details}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          </section>
+        )}
+        <section {...anchor('links')}>
+          <SectionHead title="קשרים" sub="יחידות קשורות, מסעות חיים וקשרי עבודה" />
+          <div className="grid g3">
+            <div className="card">
+              <h4>יחידות קשורות</h4>
+              <div style={{ display: 'grid', gap: 8, marginTop: 10 }}>
+                {related.map((r) => (
+                  <div key={r.unit.id}>
+                    <UnitChip id={r.unit.id} />
+                    <div className="tiny muted" style={{ marginTop: 2 }}>
+                      {r.why.slice(0, 3).join(' · ')}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
-          ) : u.intlNA ? (
-            <Empty>היחידה ציינה שאין מדדים בין-לאומיים רלוונטיים לתחומה.</Empty>
-          ) : (
-            <SectionMissing u={u} k="intl" what="מדדים בין-לאומיים" />
-          )}
+            <div className="card">
+              <h4>מסעות חיים</h4>
+              {journeys.length ? (
+                <div style={{ display: 'grid', gap: 10, marginTop: 10 }}>
+                  {journeys.map((j) => (
+                    <div key={j.id}>
+                      <Link to={'/journey/' + j.id} style={{ fontWeight: 700 }}>
+                        {j.name}
+                      </Link>
+                      <div className="tiny muted">
+                        {j.steps
+                          .filter((s) => s.units.includes(u.id))
+                          .map((s) => s.title)
+                          .join(' · ')}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="small muted">היחידה לא משויכת לאף מסע חיים במיפוי הנוכחי.</p>
+              )}
+            </div>
+            <div className="card">
+              <h4>קשרי עבודה מתועדים</h4>
+              {links.length ? (
+                <div style={{ display: 'grid', gap: 10, marginTop: 10 }}>
+                  {links.map((l, i) => (
+                    <div key={i}>
+                      <UnitChip id={l.a === u.id ? l.b : l.a} />
+                      <div className="tiny" style={{ marginTop: 2 }}>
+                        {l.label}
+                      </div>
+                      <div className="tiny muted">מקור: {l.source}</div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="small muted">לא תועדו קשרי עבודה ישירים.</p>
+              )}
+            </div>
+          </div>
         </section>
-
+{showStaff && (
         <section {...anchor('hr')}>
           <SectionHead title="כוח אדם" sub="תקן, מצבה ותנועת עובדים, ופילוח לפי סוג משרה" />
           {Object.keys(u.hr).length || bdKeys.length ? (
@@ -447,63 +383,7 @@ export default function UnitProfile() {
           )}
           <SourceNote source="כרטיסיית היחידה, פרק כוח אדם" period="2026" />
         </section>
-
-        <section {...anchor('budget')}>
-          <SectionHead title="תקציב" />
-          <div className="grid g2">
-            <div className="card">
-              <h4>לפי הצעת התקציב 2026</h4>
-              {u.budget ? (
-                <dl className="kv">
-                  <dt>תכנית</dt>
-                  <dd>
-                    {u.budget.name} <span className="num muted">({u.budget.code})</span>
-                  </dd>
-                  <dt>תקציב ברוטו</dt>
-                  <dd className="num">{u.budget.gross != null ? fmt(u.budget.gross) + ' מ׳ ₪' : '—'}</dd>
-                  <dt>משרות</dt>
-                  <dd className="num">{u.budget.positions != null ? fmt(u.budget.positions) : '—'}</dd>
-                </dl>
-              ) : (
-                <p className="small muted">ליחידה אין תכנית תקציב נפרדת. היא מתוקצבת במסגרת "מטה המשרד" או תכנית רחבה אחרת.</p>
-              )}
-              {u.budget?.shared && <p className="tiny muted">התכנית משותפת לבתי הדין השרעיים והדרוזיים. הסכום הוא של שניהם יחד.</p>}
-              <SourceNote source="מסמך הידע המרכז [ציבורי]" period="הצעת 2026" />
-            </div>
-            <div className="card">
-              <h4>בכרטיסייה</h4>
-              <p className="small muted">פרק התקציב לא מולא באף אחת מהכרטיסיות בסבב הנוכחי, ולכן אין כאן נתוני תקציב מהיחידה עצמה.</p>
-            </div>
-          </div>
-        </section>
-
-        <section {...anchor('events')}>
-          <SectionHead title="אירועים צפויים ב-2027" sub="מה היחידה צופה שיקרה בשנה הבאה" />
-          {u.events.length ? (
-            <div className="grid g2">
-              {u.events.map((e, i) => (
-                <div key={i} className="card">
-                  <h4>{e.event}</h4>
-                  {e.detail && <p className="small prewrap" style={{ marginTop: 6, marginBottom: 0 }}>{e.detail}</p>}
-                </div>
-              ))}
-            </div>
-          ) : (
-            <SectionMissing u={u} k="events" what="אירועים צפויים" />
-          )}
-        </section>
-
-        <section {...anchor('analysis')}>
-          <SectionHead title="ניתוח, פערים ואתגרים" sub="בלשון היחידה, כפי שנכתב בכרטיסייה" />
-          {u.analysis ? (
-            <div className="card pad-l">
-              <Rich html={u.analysis} />
-            </div>
-          ) : (
-            <SectionMissing u={u} k="analysis" what="ניתוח" />
-          )}
-        </section>
-
+)}
         <section {...anchor('tasks')}>
           <SectionHead title="תכנית העבודה 2026" sub="משימות היחידה וסטטוס האישור שלהן, לפי מסמך הידע המרכז" />
           {tasks.length ? (
@@ -553,66 +433,268 @@ export default function UnitProfile() {
             </div>
           )}
         </section>
-
-        <section {...anchor('links')}>
-          <SectionHead title="קשרים" sub="יחידות קשורות, מסעות חיים וקשרי עבודה" />
-          <div className="grid g3">
-            <div className="card">
-              <h4>יחידות קשורות</h4>
-              <div style={{ display: 'grid', gap: 8, marginTop: 10 }}>
-                {related.map((r) => (
-                  <div key={r.unit.id}>
-                    <UnitChip id={r.unit.id} />
-                    <div className="tiny muted" style={{ marginTop: 2 }}>
-                      {r.why.slice(0, 3).join(' · ')}
-                    </div>
-                  </div>
-                ))}
+        <section {...anchor('unit-metrics')}>
+          <SectionHead title="מדדי היחידה" sub="מדדים שהיחידה בחרה למדוד את עצמה, עם היעד שהגדירה" />
+          {u.unitMetrics.length ? (
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>מדד</th>
+                    <th>יעד</th>
+                    {umYears.map((y) => (
+                      <th key={y} className="n">
+                        {y}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {u.unitMetrics.map((m, i) => (
+                    <tr key={i}>
+                      <td>{m.name}</td>
+                      <td>{m.target || <span className="muted">—</span>}</td>
+                      {umYears.map((y) => (
+                        <td key={y} className="n">
+                          {m.values[y] ? (m.values[y].status === 'num' ? showValue(m.values[y]) : <span className="muted">{m.values[y].raw}</span>) : <span className="muted">—</span>}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <SectionMissing u={u} k="unitMetrics" what="מדדי יחידה" />
+          )}
+        </section>
+        <section {...anchor('events')}>
+          <SectionHead title="אירועים צפויים ב-2027" sub="מה היחידה צופה שיקרה בשנה הבאה" />
+          {u.events.length ? (
+            <div className="grid g2">
+              {u.events.map((e, i) => (
+                <div key={i} className="card">
+                  <h4>{e.event}</h4>
+                  {e.detail && <p className="small prewrap" style={{ marginTop: 6, marginBottom: 0 }}>{e.detail}</p>}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <SectionMissing u={u} k="events" what="אירועים צפויים" />
+          )}
+        </section>
+            </>
+          }
+          level3={
+            <>
+        <section {...anchor('about')}>
+          <SectionHead title="ייעוד ותחומי פעילות" sub="כפי שהיחידה תיארה את עצמה בכרטיסייה" />
+          <div className="grid" style={{ gridTemplateColumns: 'minmax(0, 2fr) minmax(260px, 1fr)', gap: 16 }}>
+            <div className="card pad-l">
+              {u.banner && <p style={{ fontWeight: 600, color: 'var(--ink)' }}>{u.banner}</p>}
+              {u.mission ? (
+                <div style={{ fontSize: '0.98rem' }}>
+                  <LongText text={u.mission} />
+                </div>
+              ) : (
+                <SectionMissing u={u} k="general" what="תיאור ייעוד" />
+              )}
+              {u.employeeText && (
+                <p className="small muted" style={{ marginTop: 14 }}>
+                  מספר עובדים כפי שנכתב בכרטיסייה: <b className="num">{u.employeeText}</b>
+                </p>
+              )}
+            </div>
+            <div style={{ display: 'grid', gap: 16, alignContent: 'start' }}>
+              <div className="card">
+                <h4>שירותים עיקריים</h4>
+                {u.mainServices.length ? (
+                  <ul className="small" style={{ paddingInlineStart: 18, margin: '8px 0 0' }}>
+                    {u.mainServices.map((s) => (
+                      <li key={s}>{s}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="small muted">לא פורטו בכרטיסייה.</p>
+                )}
               </div>
-            </div>
-            <div className="card">
-              <h4>מסעות חיים</h4>
-              {journeys.length ? (
-                <div style={{ display: 'grid', gap: 10, marginTop: 10 }}>
-                  {journeys.map((j) => (
-                    <div key={j.id}>
-                      <Link to={'/journey/' + j.id} style={{ fontWeight: 700 }}>
-                        {j.name}
-                      </Link>
-                      <div className="tiny muted">
-                        {j.steps
-                          .filter((s) => s.units.includes(u.id))
-                          .map((s) => s.title)
-                          .join(' · ')}
-                      </div>
-                    </div>
+              {u.doc && (u.doc.scope || u.doc.notes.length > 0) && (
+                <div className="card">
+                  <h4>היקף ותקציב לפי מסמך הידע</h4>
+                  {u.doc.scope && <p className="small prewrap" style={{ marginTop: 8 }}>{u.doc.scope}</p>}
+                  {u.doc.notes.map((n) => (
+                    <p key={n} className="tiny muted">
+                      {n}
+                    </p>
                   ))}
                 </div>
-              ) : (
-                <p className="small muted">היחידה לא משויכת לאף מסע חיים במיפוי הנוכחי.</p>
               )}
-            </div>
-            <div className="card">
-              <h4>קשרי עבודה מתועדים</h4>
-              {links.length ? (
-                <div style={{ display: 'grid', gap: 10, marginTop: 10 }}>
-                  {links.map((l, i) => (
-                    <div key={i}>
-                      <UnitChip id={l.a === u.id ? l.b : l.a} />
-                      <div className="tiny" style={{ marginTop: 2 }}>
-                        {l.label}
-                      </div>
-                      <div className="tiny muted">מקור: {l.source}</div>
-                    </div>
+              <div className="card">
+                <h4>אוכלוסיות וערכים</h4>
+                <div className="chips" style={{ marginTop: 8 }}>
+                  {u.populations.map((p) => (
+                    <PopulationChip key={p} id={p} />
                   ))}
                 </div>
-              ) : (
-                <p className="small muted">לא תועדו קשרי עבודה ישירים.</p>
-              )}
+                <div className="chips" style={{ marginTop: 8 }}>
+                  {u.values.map((v) => (
+                    <ValueChip key={v} id={v} />
+                  ))}
+                </div>
+                <p className="tiny muted" style={{ marginTop: 8, marginBottom: 0 }}>
+                  נושאים, אוכלוסיות וערכים הם מיפוי עריכתי של האטלס, ולא חלק מהכרטיסייה.
+                </p>
+              </div>
             </div>
           </div>
         </section>
-
+        <section {...anchor('intl')}>
+          <SectionHead title="מדדים בין-לאומיים" sub="מיקום היחידה או התחום שלה במדדים בין-לאומיים, לפי הכרטיסייה" />
+          {u.intl.length ? (
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>מדד</th>
+                    <th>ציון</th>
+                    <th>סולם</th>
+                    <th>מיקום</th>
+                    <th>פרטים</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {u.intl.map((m, i) => (
+                    <tr key={i}>
+                      <td style={{ fontWeight: 600 }}>{m.name}</td>
+                      <td className="n">{m.score || '—'}</td>
+                      <td>{m.scale || '—'}</td>
+                      <td>{m.position || '—'}</td>
+                      <td className="small">{m.details}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : u.intlNA ? (
+            <Empty>היחידה ציינה שאין מדדים בין-לאומיים רלוונטיים לתחומה.</Empty>
+          ) : (
+            <SectionMissing u={u} k="intl" what="מדדים בין-לאומיים" />
+          )}
+        </section>
+        <section {...anchor('budget')}>
+          <SectionHead title="תקציב" />
+          <div className="grid g2">
+            <div className="card">
+              <h4>לפי הצעת התקציב 2026</h4>
+              {u.budget ? (
+                <dl className="kv">
+                  <dt>תכנית</dt>
+                  <dd>
+                    {u.budget.name} <span className="num muted">({u.budget.code})</span>
+                  </dd>
+                  <dt>תקציב ברוטו</dt>
+                  <dd className="num">{u.budget.gross != null ? fmt(u.budget.gross) + ' מ׳ ₪' : '—'}</dd>
+                  <dt>משרות</dt>
+                  <dd className="num">{u.budget.positions != null ? fmt(u.budget.positions) : '—'}</dd>
+                </dl>
+              ) : (
+                <p className="small muted">ליחידה אין תכנית תקציב נפרדת. היא מתוקצבת במסגרת "מטה המשרד" או תכנית רחבה אחרת.</p>
+              )}
+              {u.budget?.shared && <p className="tiny muted">התכנית משותפת לבתי הדין השרעיים והדרוזיים. הסכום הוא של שניהם יחד.</p>}
+              <SourceNote source="מסמך הידע המרכז [ציבורי]" period="הצעת 2026" />
+            </div>
+            <div className="card">
+              <h4>בכרטיסייה</h4>
+              <p className="small muted">פרק התקציב לא מולא באף אחת מהכרטיסיות בסבב הנוכחי, ולכן אין כאן נתוני תקציב מהיחידה עצמה.</p>
+            </div>
+          </div>
+        </section>
+        <section {...anchor('analysis')}>
+          <SectionHead title="ניתוח, פערים ואתגרים" sub="בלשון היחידה, כפי שנכתב בכרטיסייה" />
+          {u.analysis ? (
+            <div className="card pad-l">
+              <Rich html={u.analysis} />
+            </div>
+          ) : (
+            <SectionMissing u={u} k="analysis" what="ניתוח" />
+          )}
+        </section>
+{!showStaff && (
+        <section {...anchor('hr')}>
+          <SectionHead title="כוח אדם" sub="תקן, מצבה ותנועת עובדים, ופילוח לפי סוג משרה" />
+          {Object.keys(u.hr).length || bdKeys.length ? (
+            <div className="grid g2">
+              <div className="card">
+                <h4>תמונת מצב</h4>
+                {u.staff.standard != null && u.staff.actual != null && (
+                  <div style={{ margin: '12px 0 16px' }}>
+                    <div className="small" style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span>
+                        <b className="num">{fmt(u.staff.actual, 0)}</b> בפועל מתוך <b className="num">{fmt(u.staff.standard)}</b> תקנים
+                      </span>
+                      <span className="num">{fmtPct((u.staff.actual / u.staff.standard) * 100)}</span>
+                    </div>
+                    <Meter value={u.staff.actual} max={Math.max(u.staff.standard, u.staff.actual)} color={g.color} label="שיעור איוש" />
+                  </div>
+                )}
+                <table>
+                  <thead>
+                    <tr>
+                      <th>נתון</th>
+                      {hrYears.map((y) => (
+                        <th key={y} className="n">
+                          {y}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {Object.entries(u.hr).map(([k, ys]) => (
+                      <tr key={k}>
+                        <td>{HR_LABEL[k] ?? k}</td>
+                        {hrYears.map((y) => (
+                          <td key={y} className="n">
+                            {ys[y] ? (ys[y].status === 'num' ? showValue(ys[y]) : <span className="muted">{ys[y].raw}</span>) : '—'}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="card">
+                <h4>פילוח לפי סוג משרה</h4>
+                {bdKeys.length ? (
+                  <table style={{ marginTop: 10 }}>
+                    <thead>
+                      <tr>
+                        <th>סוג</th>
+                        <th className="n">בפועל</th>
+                        <th className="n">תקן</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {bdKeys.map((k) => (
+                        <tr key={k}>
+                          <td>{BREAKDOWN_LABEL[k]}</td>
+                          <td className="n">{showValue(u.breakdown.actual?.[k]) || '—'}</td>
+                          <td className="n">{showValue(u.breakdown.standard?.[k]) || '—'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ) : (
+                  <p className="small muted">הפילוח לא מולא בכרטיסייה.</p>
+                )}
+              </div>
+            </div>
+          ) : (
+            <SectionMissing u={u} k="hr" what="נתוני כוח אדם" />
+          )}
+          <SourceNote source="כרטיסיית היחידה, פרק כוח אדם" period="2026" />
+        </section>
+)}
+<TextFixes u={u} />
         <section {...anchor('sources')}>
           <SectionHead title="מקורות ושלמות" />
           <div className="grid g2">
@@ -656,6 +738,10 @@ export default function UnitProfile() {
             </div>
           </div>
         </section>
+            </>
+          }
+        />
+        <NextSteps path="/units" />
       </div>
     </>
   );
@@ -672,7 +758,7 @@ function UnitIdentity({ unit }: { unit: Unit }) {
         </Link>
       ))}
       {m && !m.hidden && m.name && (
-        <Link to="/people" className="unit-manager">
+        <Link to={'/person/' + m.n} className="unit-manager">
           {m.portrait && <VaultImg path={m.portrait} alt={`דיוקן מצויר של ${m.name}`} />}
           <div>
             <b>{m.name}</b>
@@ -682,5 +768,77 @@ function UnitIdentity({ unit }: { unit: Unit }) {
       )}
       {m?.hidden && <span className="tag warn">זהות המנהל טעונה אימות</span>}
     </div>
+  );
+}
+
+/** המספר המעניין של היחידה, לפי כלל שקוף */
+function Highlight({ u }: { u: Unit }) {
+  const idx = useAtlas();
+  const { id: persp } = usePerspective();
+  const h = u.highlight;
+  if (!h || (persp === 'citizen' && h.rule === 'staff')) return null;
+  const s = h.service ? idx.service.get(h.service) : undefined;
+  let value = '';
+  let label = '';
+  let exact = '';
+  if (h.rule === 'volume') {
+    value = big(h.value);
+    exact = fmt(h.value, 0);
+    label = `${s?.name} ב-${h.year}`;
+  } else if (h.rule === 'change') {
+    value = (h.value > 0 ? '+' : '−') + pct0(Math.abs(h.value));
+    exact = fmtSigned(h.value);
+    label = `${s?.name}: שינוי בין 2024 ל-2025`;
+  } else if (h.rule === 'digital') {
+    value = '100%';
+    exact = '100%';
+    label = `${s?.name}: כל הפניות בערוץ דיגיטלי`;
+  } else {
+    value = big(h.value);
+    exact = fmt(h.value, 0);
+    label = 'עובדים בפועל';
+  }
+  return (
+    <div className="unit-highlight">
+      <div className="uh-kick">
+        מספר אחד מעניין
+        <Info label="איך נבחר המספר">{h.ruleText}. המספר המדויק: {exact}.</Info>
+      </div>
+      <div className="uh-value" title={`המספר המדויק: ${exact}`}>
+        {value}
+      </div>
+      <div className="uh-label">{label}</div>
+      {h.rule === 'volume' && h.digital === 100 && <div className="uh-extra">100% בדיגיטל</div>}
+    </div>
+  );
+}
+
+/** תיקוני כתיב שנעשו בתצוגה, עם הטקסט כפי שנמסר */
+function TextFixes({ u }: { u: Unit }) {
+  if (!u.textFixes.length) return null;
+  return (
+    <section className="section anchor" id="fixes">
+      <SectionHead title="תיקוני כתיב בתצוגה" sub="הטקסט בכרטיסייה לא שונה. כך הוא נמסר, וכך הוא מוצג באטלס." />
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>שדה</th>
+              <th>כפי שנמסר</th>
+              <th>כפי שמוצג</th>
+            </tr>
+          </thead>
+          <tbody>
+            {u.textFixes.slice(0, 40).map((f, i) => (
+              <tr key={i}>
+                <td className="tiny muted">{f.field}</td>
+                <td className="small">{f.from.length > 140 ? f.from.slice(0, 140) + '…' : f.from}</td>
+                <td className="small">{f.to.length > 140 ? f.to.slice(0, 140) + '…' : f.to}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }

@@ -2,6 +2,7 @@ import * as d3 from 'd3';
 import { useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Empty, HowToRead, Legend, PageHead, Seg, SourceNote, TopicChip, VizActions } from '../components/ui';
+import { Breadcrumbs, NextSteps, RouteProgress, ViewBy } from '../components/Depth';
 import { metricById, UNIT_METRICS, useAtlas, type Index } from '../lib/data';
 import { fmt, fmtPct } from '../lib/format';
 import { useDocTitle, useQueryState } from '../lib/hooks';
@@ -140,7 +141,12 @@ export default function Units() {
 
   return (
     <div className="wrap page">
-      <PageHead kicker="עדשת היחידות" title="מי עושה מה במשרד המשפטים" lede="46 יחידות בחמש קבוצות. בחרו תצוגה ומדד, סננו לפי קבוצה או נושא, ולחצו על יחידה כדי לראות את פרטיה." />
+      <div className="page-toolbar">
+        <Breadcrumbs items={[{ label: 'מבנה', to: '/#family-structure' }, { label: 'יחידות' }]} />
+        <ViewBy current="units" />
+      </div>
+      <RouteProgress />
+      <PageHead kicker="מבנה · יחידות" title="מי עושה מה, ובאיזה היקף?" lede={`${atlas.units.length} יחידות ב-${atlas.groups.length} קבוצות. בחרו תצוגה ומדד, סננו לפי קבוצה או נושא, ולחצו על יחידה כדי לראות את פרטיה.`} />
 
       <div className="toolbar">
         <Seg label="תצוגה" value={view as View} onChange={(v) => setView(v)} options={VIEWS} />
@@ -306,6 +312,7 @@ export default function Units() {
           )}
         </aside>
       </div>
+      <NextSteps path="/units" />
     </div>
   );
 }

@@ -7,6 +7,8 @@ import type { Manager } from '../lib/types';
 import { EmblemMark, RightBadge, UnitEmblem } from '../components/Emblem';
 import Art from '../components/Art';
 import { VaultImg } from '../components/Vault';
+import { Breadcrumbs, NextSteps, RouteProgress, ViewBy } from '../components/Depth';
+import { Icon } from '../components/ui';
 
 
 function PersonCard({ m, featured }: { m: Manager; featured?: boolean }) {
@@ -14,7 +16,7 @@ function PersonCard({ m, featured }: { m: Manager; featured?: boolean }) {
   const u = m.unit ? idx.unit.get(m.unit) : null;
   const right = u?.story?.rights[0] ?? 'enablers';
   const color = idx.right.get(right)?.color ?? '#64788A';
-  const to = u ? `/unit/${u.id}` : m.orgId === 'cdo' ? '/data-ai' : '/people';
+  const to = m.hidden ? (u ? `/unit/${u.id}` : '/people') : `/person/${m.n}`;
   return (
     <Link to={to} className={'person reveal' + (featured ? ' featured' : '')} style={{ ['--rc' as string]: color }}>
       <div className="person-pic">
@@ -90,6 +92,14 @@ export default function People() {
         </div>
       </section>
       <div className="wrap page">
+        <div className="page-toolbar">
+          <Breadcrumbs items={[{ label: 'מבנה', to: '/#family-structure' }, { label: 'אנשים' }]} />
+          <ViewBy current="people" />
+        </div>
+        <RouteProgress />
+        <p className="ai-note-fixed" role="note">
+          <Icon name="sparkle" /> הדיוקנאות הם איורים שנוצרו בבינה מלאכותית, על בסיס צילומים ממקורות פומביים.
+        </p>
         {ariel && !q && !r && (
           <div className="featured-row">
             <PersonCard m={ariel} featured />
@@ -97,7 +107,10 @@ export default function People() {
               <div className="kicker">נתונים ובינה מלאכותית</div>
               <h2>{ariel.name}</h2>
               <p>{ariel.role}. {ariel.note}</p>
-              <Link to="/data-ai" className="btn primary">לכיווני הפעולה</Link>
+              <div className="row gap-s flexwrap">
+                <Link to="/data-ai" className="btn primary">לכיווני הפעולה</Link>
+                <Link to={'/person/' + ariel.n} className="btn">לדף האישי</Link>
+              </div>
             </div>
           </div>
         )}
@@ -124,6 +137,7 @@ export default function People() {
             ))}
           </div>
         )}
+        <NextSteps path="/people" />
         <div className="card pad-l small muted" style={{ marginTop: 28 }}>
           <b>על המידע והדיוקנאות.</b> השמות, התפקידים ומועדי המינוי לקוחים מגיליון "מנהלי יחידות" שבתיקיית הפרויקט (תאריך חתך: 10 בדצמבר 2026), שנאסף ממקורות פומביים. מועד שמסומן הוא מועד הפרסום או הבחירה שאותר, ולא בהכרח מועד הכניסה לתפקיד. הדיוקנאות הם ציורים שנוצרו בבינה מלאכותית (ChatGPT) על בסיס הצילומים שבגיליון, וקרדיט הצילום המקורי מופיע בגיליון.
         </div>
