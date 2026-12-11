@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAtlas } from '../lib/data';
 import { buildSearch, type Hit } from '../lib/search';
 import { Icon } from './ui';
-import AgentWidget from './AgentWidget';
+import Onboarding from './Onboarding';
 import { usePerspective, P_ICON } from '../lib/perspective';
 import { openOnboarding } from '../lib/onboarding';
 import type { Family, Lens } from '../lib/types';
@@ -271,7 +271,6 @@ export function SearchPalette({ onClose }: { onClose: () => void }) {
 
 export default function Layout({ children, onLock }: { children: ReactNode; onLock: () => void }) {
   const [open, setOpen] = useState(false);
-  const [agent, setAgent] = useState(false);
   const loc = useLocation();
   const { atlas } = useAtlas();
 
@@ -314,7 +313,7 @@ export default function Layout({ children, onLock }: { children: ReactNode; onLo
               <Icon name="search" />
             </button>
             <PerspectiveSwitcher />
-            <HowToMenu onAgent={() => setAgent(true)} />
+            <HowToMenu onAgent={() => openOnboarding('agent')} />
             <button type="button" className="icon-btn" onClick={onLock} aria-label="יציאה ונעילה: האטלס יבקש את קוד הכניסה שוב" title="יציאה ונעילה: האטלס יבקש את קוד הכניסה שוב">
               <Icon name="lock" />
             </button>
@@ -340,7 +339,7 @@ export default function Layout({ children, onLock }: { children: ReactNode; onLo
         </div>
       </footer>
       {open && <SearchPalette onClose={() => setOpen(false)} />}
-      {agent && <AgentWidget onClose={() => setAgent(false)} />}
+      <Onboarding />
     </>
   );
 }

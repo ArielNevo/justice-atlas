@@ -19,6 +19,9 @@ export interface BarRow {
   dim?: boolean;
 }
 
+/** תקרת הציר בתרשים השינוי (2024=100): ערכים גבוהים יותר נחתכים בקצה */
+export const SLOPE_CLIP = 260;
+
 export function BarList({ rows, max, unit = '', emptyText = 'לא דווח', onPick, selected }: { rows: BarRow[]; max?: number; unit?: string; emptyText?: string; onPick?: (id: string) => void; selected?: string | null }) {
   const m = max ?? d3.max(rows, (r) => Math.abs(r.value ?? 0)) ?? 1;
   return (
@@ -163,7 +166,7 @@ export function Slope({ rows, height = 520, aLabel = '2024', bLabel = '2025', on
   const vals = rows.map((r) => (r.b / r.a) * 100);
   const y = d3
     .scaleLinear()
-    .domain([Math.min(40, d3.min(vals) ?? 40), Math.min(260, Math.max(160, d3.max(vals) ?? 160))])
+    .domain([Math.min(40, d3.min(vals) ?? 40), Math.min(SLOPE_CLIP, Math.max(160, d3.max(vals) ?? 160))])
     .range([H - 30, 24])
     .clamp(true);
   const xa = W - 90;

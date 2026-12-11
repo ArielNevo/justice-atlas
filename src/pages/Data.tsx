@@ -88,7 +88,7 @@ export default function Data() {
         <div className="card">
           <div className="kicker">שכבה עריכתית</div>
           <h3 style={{ margin: '6px 0' }}>טקסונומיית Justice Atlas</h3>
-          <p className="small">שיוך כל יחידה לנושאים, אוכלוסיות וערכים, 11 מסעות חיים וקשרי עבודה בין יחידות. נבנתה מתוך תיאורי הכרטיסיות, ואינה נתון רשמי של המשרד.</p>
+          <p className="small">שיוך כל יחידה לנושאים, אוכלוסיות וערכים, {atlas.journeys.length} מסעות חיים וקשרי עבודה בין יחידות. נבנתה מתוך תיאורי הכרטיסיות, ואינה נתון רשמי של המשרד.</p>
         </div>
       </div>
 

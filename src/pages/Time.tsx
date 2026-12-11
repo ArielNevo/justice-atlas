@@ -6,7 +6,7 @@ import { useAtlas } from '../lib/data';
 import { fmt, fmtSigned } from '../lib/format';
 import { useDocTitle, useQueryState } from '../lib/hooks';
 import { norm } from '../lib/search';
-import { Slope } from '../viz/Charts';
+import { Slope, SLOPE_CLIP } from '../viz/Charts';
 
 export default function Time() {
   useDocTitle('זמן');
@@ -89,7 +89,7 @@ export default function Time() {
             <HowToRead>
               <ul>
                 <li>מימין: 2024, שבה כל השירותים מתחילים ב-100. משמאל: 2025. קו שעולה פירושו גידול במספר התיקים או הפניות שנפתחו.</li>
-                <li>שינויים חריגים (מעל 160) נחתכים בקצה הציר. הערך המדויק מופיע בריחוף ובטבלה.</li>
+                <li>שינויים חריגים (מעל {SLOPE_CLIP}) נחתכים בקצה הציר. הערך המדויק מופיע בריחוף ובטבלה.</li>
                 <li>שינוי חד יכול לנבוע גם משינוי בהגדרה או באופן הספירה, ולא רק משינוי בביקוש.</li>
               </ul>
             </HowToRead>

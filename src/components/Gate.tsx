@@ -103,7 +103,7 @@ export default function Gate({ onUnlock }: { onUnlock: (a: Atlas) => void }) {
           </div>
           <p style={{ maxWidth: 460, color: 'rgba(255,255,255,0.8)', fontSize: '1.1rem', marginTop: 18 }}>יחידות, שירותים, נושאים ומסעות חיים. מפה אחת של העשייה המשפטית בישראל, מתוך כרטיסיות היחידות.</p>
         </div>
-        <div style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.55)' }}>46 יחידות · 24 נושאים · 11 מסעות חיים</div>
+        <div style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.55)' }}>יחידות · נושאים · מסעות חיים · זכויות</div>
       </section>
 
       <section className="gate-form">

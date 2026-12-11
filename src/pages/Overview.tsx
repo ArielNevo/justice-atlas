@@ -122,6 +122,26 @@ export default function Overview() {
           <div className="card" style={{ display: 'grid', gap: 18, alignContent: 'start' }}>
             <Stat value={fmt(atlas.totals.staffActual, 0)} label="עובדים בפועל לפי הכרטיסיות" meta={`${atlas.totals.staffActualUnits} יחידות דיווחו · 2026`} />
             <Stat value={fmtPct(((atlas.totals.staffStandard - atlas.totals.staffActualPaired) / atlas.totals.staffStandard) * 100)} label="מהתקנים לא מאוישים" meta={`${fmt(atlas.totals.staffStandard)} תקנים מול ${fmt(atlas.totals.staffActualPaired, 0)} בפועל, ב-${atlas.totals.staffStandardUnits} יחידות`} />
+            <div>
+              <div className="stat-label">השיעור הגבוה ביותר של תקנים לא מאוישים</div>
+              <ol className="vac-top">
+                {atlas.units
+                  .filter((u) => u.staff.vacancyRate != null)
+                  .sort((a, b) => b.staff.vacancyRate! - a.staff.vacancyRate!)
+                  .slice(0, 3)
+                  .map((u) => (
+                    <li key={u.id}>
+                      <Link to={'/unit/' + u.id}>{u.short}</Link>: <b>{fmtPct(u.staff.vacancyRate!)}</b>{' '}
+                      <span className="small muted">
+                        ({fmt(u.staff.actual, 0)} בפועל מתוך {fmt(u.staff.standard)} תקנים)
+                      </span>
+                    </li>
+                  ))}
+              </ol>
+              <p className="small muted" style={{ margin: 0 }}>
+                ביחידה קטנה כל משרה פנויה משנה את השיעור מאוד. <Link to="/units?metric=vacancyRate&view=table">לכל היחידות בטבלה</Link>
+              </p>
+            </div>
             <div className="empty small">
               <b>שימו לב:</b> {atlas.ministry.gaps.find((g) => g.topic === 'מספר העובדים')?.detail ?? 'מספרי העובדים במקורות השונים נמדדים בהגדרות שונות.'}
             </div>
