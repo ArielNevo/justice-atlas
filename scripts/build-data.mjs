@@ -344,7 +344,13 @@ if (growth[0]) ins({
   detail: growth.slice(1, 3).map((s) => ({ label: s.name, unit: s.unit, value: `${s.change > 0 ? '+' : ''}${fmt(s.change)}%` })),
   detailLead: 'צמחו בחדות גם:',
   figure: { value: growth[0].change, shown: pct0(growth[0].change), exact: `${fmt(growth[0].change)}%` },
-  caveat: 'השוואה בין שתי שנים בלבד. שינוי חד יכול לנבוע גם משינוי בהגדרה או באופן הספירה.',
+  caveat: (() => {
+    // הקשר מהכרטיסייה עצמה: אם השיעור הדיגיטלי של השירות עלה, חלק מהגידול הוא מעבר ערוץ
+    const d = growth[0].metrics.digital;
+    const d24 = d?.['2024']?.v, d25 = d?.['2025']?.v;
+    const ctx = d24 != null && d25 != null && d25 > d24 ? ` לפי הכרטיסייה, השיעור הדיגיטלי של השירות עלה מ-${fmt(d24)}% ל-${fmt(d25)}%, כך שחלק מהגידול הוא מעבר מנייר לדיגיטל ולא ביקוש חדש.` : '';
+    return 'השוואה בין שתי שנים בלבד. שינוי חד יכול לנבוע גם משינוי בהגדרה או באופן הספירה.' + ctx;
+  })(),
   link: '/time', services: growth.slice(0, 5).map((s) => s.id),
 });
 const decline = [...changers].sort((a, b) => a.change - b.change);

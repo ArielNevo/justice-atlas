@@ -193,7 +193,7 @@ export function ValueChip({ id }: { id: string }) {
 }
 
 export const TASK_STATUS: Record<string, { cls: string; color: string; label: string }> = {
-  מאושר: { cls: 'ok', color: '#2f8f5b', label: 'מאושר' },
+  מאושר: { cls: 'ok', color: '#1f6e44', label: 'מאושר' },
   מותנה: { cls: 'warn', color: '#e0a526', label: 'מותנה' },
   'טרם נקבע': { cls: 'muted', color: '#a9b4bf', label: 'טרם נקבע' },
   'לא מאושר': { cls: 'bad', color: '#c4523a', label: 'לא מאושר' },

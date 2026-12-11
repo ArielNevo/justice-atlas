@@ -90,9 +90,9 @@ export default function Gate({ onUnlock }: { onUnlock: (a: Atlas) => void }) {
     );
 
   return (
-    <div className="gate">
+    <main className="gate">
       <section className="gate-art" aria-hidden>
-        <img className="gate-paint" src={`${import.meta.env.BASE_URL}art/scenes/entrance.webp`} alt="" onError={(e) => (e.currentTarget.style.display = 'none')} />
+        <img className="gate-paint" src={`${import.meta.env.BASE_URL}art/scenes/entrance.webp`} srcSet={`${import.meta.env.BASE_URL}art/scenes/entrance-960.webp 960w, ${import.meta.env.BASE_URL}art/scenes/entrance.webp 1672w`} sizes="(max-width: 900px) 100vw, 50vw" fetchPriority="high" alt="" onError={(e) => (e.currentTarget.style.display = 'none')} />
         <Constellation />
         <div className="gate-en">JUSTICE ATLAS</div>
         <div>
@@ -146,6 +146,6 @@ export default function Gate({ onUnlock }: { onUnlock: (a: Atlas) => void }) {
           <img src={BASE + 'brand/ariel-nevo-wordmark.png'} alt="Ariel Nevo" height={46} />
         </div>
       </section>
-    </div>
+    </main>
   );
 }

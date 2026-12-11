@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const BASE = process.env.ATLAS_URL ?? 'http://localhost:5179/';
 
-function executable() {
+export function executable() {
   if (process.env.CHROME_PATH) return process.env.CHROME_PATH;
   const cache = join(homedir(), 'Library/Caches/ms-playwright');
   if (!existsSync(cache)) return undefined;
@@ -31,7 +31,7 @@ export async function launch() {
 }
 
 /** הקשר דפדפן חדש, פתוח אחרי הקוד. אפשר להעביר localStorage התחלתי (למשל כדי לדלג על מסך הפתיחה). */
-export async function openAtlas(browser, { width = 1280, height = 900, storage = {}, reducedMotion = 'no-preference', mobile = false } = {}) {
+export async function openAtlas(browser, { width = 1280, height = 900, storage = {}, reducedMotion = 'no-preference', mobile = false, blockStorage = false } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion, isMobile: mobile, hasTouch: mobile, locale: 'he-IL' });
   await ctx.addInitScript((s) => {
     try {
@@ -40,6 +40,15 @@ export async function openAtlas(browser, { width = 1280, height = 900, storage =
       /* */
     }
   }, storage);
+  // מדמה דפדפן שחוסם localStorage: כל גישה זורקת שגיאה
+  if (blockStorage)
+    await ctx.addInitScript(() => {
+      Object.defineProperty(window, 'localStorage', {
+        get() {
+          throw new DOMException('localStorage blocked', 'SecurityError');
+        },
+      });
+    });
   const page = await ctx.newPage();
   await page.goto(BASE);
   await page.fill('#code', accessCode());

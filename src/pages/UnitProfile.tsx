@@ -255,7 +255,7 @@ export default function UnitProfile() {
           <SectionHead title="קשרים" sub="יחידות קשורות, מסעות חיים וקשרי עבודה" />
           <div className="grid g3">
             <div className="card">
-              <h4>יחידות קשורות</h4>
+              <h3 className="h4">יחידות קשורות</h3>
               <div style={{ display: 'grid', gap: 8, marginTop: 10 }}>
                 {related.map((r) => (
                   <div key={r.unit.id}>
@@ -268,7 +268,7 @@ export default function UnitProfile() {
               </div>
             </div>
             <div className="card">
-              <h4>מסעות חיים</h4>
+              <h3 className="h4">מסעות חיים</h3>
               {journeys.length ? (
                 <div style={{ display: 'grid', gap: 10, marginTop: 10 }}>
                   {journeys.map((j) => (
@@ -290,7 +290,7 @@ export default function UnitProfile() {
               )}
             </div>
             <div className="card">
-              <h4>קשרי עבודה מתועדים</h4>
+              <h3 className="h4">קשרי עבודה מתועדים</h3>
               {links.length ? (
                 <div style={{ display: 'grid', gap: 10, marginTop: 10 }}>
                   {links.map((l, i) => (
@@ -315,7 +315,7 @@ export default function UnitProfile() {
           {Object.keys(u.hr).length || bdKeys.length ? (
             <div className="grid g2">
               <div className="card">
-                <h4>תמונת מצב</h4>
+                <h3 className="h4">תמונת מצב</h3>
                 {u.staff.standard != null && u.staff.actual != null && (
                   <div style={{ margin: '12px 0 16px' }}>
                     <div className="small" style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -353,7 +353,7 @@ export default function UnitProfile() {
                 </table>
               </div>
               <div className="card">
-                <h4>פילוח לפי סוג משרה</h4>
+                <h3 className="h4">פילוח לפי סוג משרה</h3>
                 {bdKeys.length ? (
                   <table style={{ marginTop: 10 }}>
                     <thead>
@@ -398,7 +398,7 @@ export default function UnitProfile() {
                 ))}
               </div>
               <div className="card">
-                <h4>סיכום סטטוסים</h4>
+                <h3 className="h4">סיכום סטטוסים</h3>
                 <div style={{ display: 'flex', height: 14, borderRadius: 7, overflow: 'hidden', margin: '12px 0' }}>
                   {taskCounts
                     .filter((c) => c.n)
@@ -424,7 +424,7 @@ export default function UnitProfile() {
           )}
           {u.doc && u.doc.cdoWork.length > 0 && (
             <div className="card" style={{ marginTop: 16, borderInlineStart: '5px solid var(--gold)' }}>
-              <h4>עבודה משותפת עם יחידת ה-CDO</h4>
+              <h3 className="h4">עבודה משותפת עם יחידת ה-CDO</h3>
               <ul className="small" style={{ paddingInlineStart: 18, margin: '8px 0 0' }}>
                 {u.doc.cdoWork.map((w) => (
                   <li key={w}>{w}</li>
@@ -474,7 +474,7 @@ export default function UnitProfile() {
             <div className="grid g2">
               {u.events.map((e, i) => (
                 <div key={i} className="card">
-                  <h4>{e.event}</h4>
+                  <h3 className="h4">{e.event}</h3>
                   {e.detail && <p className="small prewrap" style={{ marginTop: 6, marginBottom: 0 }}>{e.detail}</p>}
                 </div>
               ))}
@@ -507,7 +507,7 @@ export default function UnitProfile() {
             </div>
             <div style={{ display: 'grid', gap: 16, alignContent: 'start' }}>
               <div className="card">
-                <h4>שירותים עיקריים</h4>
+                <h3 className="h4">שירותים עיקריים</h3>
                 {u.mainServices.length ? (
                   <ul className="small" style={{ paddingInlineStart: 18, margin: '8px 0 0' }}>
                     {u.mainServices.map((s) => (
@@ -520,7 +520,7 @@ export default function UnitProfile() {
               </div>
               {u.doc && (u.doc.scope || u.doc.notes.length > 0) && (
                 <div className="card">
-                  <h4>היקף ותקציב לפי מסמך הידע</h4>
+                  <h3 className="h4">היקף ותקציב לפי מסמך הידע</h3>
                   {u.doc.scope && <p className="small prewrap" style={{ marginTop: 8 }}>{u.doc.scope}</p>}
                   {u.doc.notes.map((n) => (
                     <p key={n} className="tiny muted">
@@ -530,7 +530,7 @@ export default function UnitProfile() {
                 </div>
               )}
               <div className="card">
-                <h4>אוכלוסיות וערכים</h4>
+                <h3 className="h4">אוכלוסיות וערכים</h3>
                 <div className="chips" style={{ marginTop: 8 }}>
                   {u.populations.map((p) => (
                     <PopulationChip key={p} id={p} />
@@ -585,7 +585,7 @@ export default function UnitProfile() {
           <SectionHead title="תקציב" />
           <div className="grid g2">
             <div className="card">
-              <h4>לפי הצעת התקציב 2026</h4>
+              <h3 className="h4">לפי הצעת התקציב 2026</h3>
               {u.budget ? (
                 <dl className="kv">
                   <dt>תכנית</dt>
@@ -604,7 +604,7 @@ export default function UnitProfile() {
               <SourceNote source="מסמך הידע המרכז [ציבורי]" period="הצעת 2026" />
             </div>
             <div className="card">
-              <h4>בכרטיסייה</h4>
+              <h3 className="h4">בכרטיסייה</h3>
               <p className="small muted">פרק התקציב לא מולא באף אחת מהכרטיסיות בסבב הנוכחי, ולכן אין כאן נתוני תקציב מהיחידה עצמה.</p>
             </div>
           </div>
@@ -625,7 +625,7 @@ export default function UnitProfile() {
           {Object.keys(u.hr).length || bdKeys.length ? (
             <div className="grid g2">
               <div className="card">
-                <h4>תמונת מצב</h4>
+                <h3 className="h4">תמונת מצב</h3>
                 {u.staff.standard != null && u.staff.actual != null && (
                   <div style={{ margin: '12px 0 16px' }}>
                     <div className="small" style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -663,7 +663,7 @@ export default function UnitProfile() {
                 </table>
               </div>
               <div className="card">
-                <h4>פילוח לפי סוג משרה</h4>
+                <h3 className="h4">פילוח לפי סוג משרה</h3>
                 {bdKeys.length ? (
                   <table style={{ marginTop: 10 }}>
                     <thead>
@@ -699,7 +699,7 @@ export default function UnitProfile() {
           <SectionHead title="מקורות ושלמות" />
           <div className="grid g2">
             <div className="card">
-              <h4>מקור הנתונים</h4>
+              <h3 className="h4">מקור הנתונים</h3>
               {u.source ? (
                 <dl className="kv">
                   <dt>קובץ הכרטיסייה</dt>
@@ -723,7 +723,7 @@ export default function UnitProfile() {
               {u.doc && <p className="small">פרטי היחידה במסמך הידע המרכז: "{u.doc.name}".</p>}
             </div>
             <div className="card">
-              <h4>אילו פרקים מולאו בכרטיסייה</h4>
+              <h3 className="h4">אילו פרקים מולאו בכרטיסייה</h3>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 14px', marginTop: 10 }}>
                 {(Object.keys(SECTION_LABEL) as SectionKey[]).map((k) => (
                   <div key={k} className="small" style={{ display: 'flex', gap: 6, alignItems: 'center', color: u.sections[k] ? 'var(--ink)' : 'var(--muted)' }}>

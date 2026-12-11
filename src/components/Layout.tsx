@@ -122,7 +122,7 @@ function HowToMenu({ onAgent }: { onAgent: () => void }) {
   const { open, setOpen, ref } = useDropdown();
   return (
     <div className="lens-menu howto-menu" ref={ref}>
-      <button type="button" className="icon-btn wide" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((o) => !o)}>
+      <button type="button" className="icon-btn wide" aria-expanded={open} aria-haspopup="true" aria-label="איך משתמשים באטלס" onClick={() => setOpen((o) => !o)}>
         <Icon name="compass" /> <span className="hide-s">איך משתמשים</span>
       </button>
       {open && (

@@ -73,21 +73,21 @@ export default function Data() {
       <div className="grid g3">
         <div className="card">
           <div className="kicker">מקור 1</div>
-          <h3 style={{ margin: '6px 0' }}>כרטיסיות "הערכת מצב יחידה"</h3>
+          <h2 className="h3" style={{ margin: '6px 0' }}>כרטיסיות "הערכת מצב יחידה"</h2>
           <p className="small">
             {atlas.meta.cardsCount} קבצים שהיחידות מילאו. מהם נבנו {atlas.meta.unitsWithCard} פרופילים של יחידות. כל מה שכתוב בכרטיסייה זמין בפרופיל היחידה: ייעוד, שירותים ונתוניהם, מדדים, כוח אדם, אירועים צפויים וניתוח.
           </p>
         </div>
         <div className="card">
           <div className="kicker">מקור 2</div>
-          <h3 style={{ margin: '6px 0' }}>מסמך הידע המרכז</h3>
+          <h2 className="h3" style={{ margin: '6px 0' }}>מסמך הידע המרכז</h2>
           <p className="small">
             "{atlas.meta.docFile}" של יחידת ה-CDO: שיוך היחידות לקבוצות, הצעת התקציב 2026, היעדים האסטרטגיים, משימות 2026 וסטטוס האישור שלהן, וציר הזמן.
           </p>
         </div>
         <div className="card">
           <div className="kicker">שכבה עריכתית</div>
-          <h3 style={{ margin: '6px 0' }}>טקסונומיית Justice Atlas</h3>
+          <h2 className="h3" style={{ margin: '6px 0' }}>טקסונומיית Justice Atlas</h2>
           <p className="small">שיוך כל יחידה לנושאים, אוכלוסיות וערכים, {atlas.journeys.length} מסעות חיים וקשרי עבודה בין יחידות. נבנתה מתוך תיאורי הכרטיסיות, ואינה נתון רשמי של המשרד.</p>
         </div>
       </div>

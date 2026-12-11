@@ -361,3 +361,12 @@ body.modal-open { overflow: hidden; }
 .tour-actions { display: flex; gap: 8px; justify-content: flex-end; }
 @media (prefers-reduced-motion: reduce) { .tour-ring, .film-progress span, .ob-backdrop { transition: none; animation: none; } }
 .vac-top { margin: 6px 0; padding-inline-start: 20px; display: grid; gap: 4px; }
+
+/* נגישות: רמות כותרות רציפות בלי לשנות את המראה, וקישורים בתוך טקסט עם קו תחתון */
+h3.h4 { font-size: 0.98rem; }
+h2.h3 { font-family: inherit; font-size: 1.12rem; font-weight: 700; }
+.card h3.h4 + p { margin-top: 6px; }
+p a:not(.btn), .credit a, .sources-line a, li > a:not(.btn):not([class]) { text-decoration: underline; text-underline-offset: 2px; }
+.boot { min-height: 100vh; display: grid; place-items: center; color: var(--slate); font-size: 1.1rem; }
+/* צבעי הזכויות הבהירים (כתום, צהוב) לא עומדים בניגודיות על רקע בהיר: הכותרת מוכהית */
+.right-body h3 { color: color-mix(in srgb, var(--rc) 55%, #1b1405); }

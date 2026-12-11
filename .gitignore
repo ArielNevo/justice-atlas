@@ -25,3 +25,5 @@ data/taxonomy/managers.json
 docs/screenshots/
 # טייקים של קריינות הסרט (קול משובט): לא עולים לגיט. הנבחרים מוצפנים לכספת.
 art/narration/
+# דוח Lighthouse המלא כולל צילומי מסך של תוכן מפוענח: לא עולה לגיט. הסיכום (ציונים בלבד) כן.
+docs/lighthouse/*.html
