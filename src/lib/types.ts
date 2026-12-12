@@ -319,6 +319,16 @@ export interface Manager {
   photoCredit?: string | null;
   photoSource?: string | null;
   source?: string | null;
+  /** תפקיד בתוך היחידה, מתחת לראש היחידה */
+  level?: 'deputy' | 'district';
+  /** סיים/ה את התפקיד */
+  former?: boolean;
+}
+export interface PeopleGroup {
+  id: string;
+  name: string;
+  lead: string;
+  parts: { name: string | null; note: string | null; people: number[] }[];
 }
 
 export interface CdoPillar {
@@ -345,6 +355,7 @@ export interface Story {
   rights: Right[];
   org: OrgNode;
   managers: Manager[];
+  peopleGroups: PeopleGroup[];
   cdo: { title: string; lead: string; pillars: CdoPillar[]; entries: CdoEntry[] };
 }
 

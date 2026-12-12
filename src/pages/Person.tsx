@@ -4,7 +4,7 @@ import { EmblemMark, RightBadge, UnitEmblem } from '../components/Emblem';
 import { TopicChip } from '../components/ui';
 import { VaultImg } from '../components/Vault';
 import { useAtlas } from '../lib/data';
-import { big, pct0 } from '../lib/hebrew';
+import { big, isSelection, pct0 } from '../lib/hebrew';
 import { useDocTitle } from '../lib/hooks';
 import NotFound from './NotFound';
 
@@ -35,9 +35,12 @@ export default function Person() {
           {m.portrait && <span className="pp-ai">איור שנוצר בבינה מלאכותית</span>}
         </div>
         <div className="pp-text">
-          <div className="kicker">{isCdo ? 'יחידת ה-CDO: נתונים ובינה מלאכותית' : u?.short ?? m.unitName}</div>
+          <div className="kicker">{isCdo ? 'יחידת ה-CDO: נתונים ובינה מלאכותית' : m.level === 'district' ? m.unitName : u?.short ?? m.unitName}</div>
           <h1>{m.name}</h1>
-          <p className="person-role">{m.role}</p>
+          <p className="person-role">
+            {m.role} {m.former && <span className="tag warn">פרש לאחרונה</span>}
+          </p>
+          {m.former && m.note && <p className="small muted">{m.note}</p>}
           {guard && (
             <p className="pp-guard">
               {guard} {isCdo && <EditorialTag />}
@@ -69,7 +72,7 @@ export default function Person() {
         level2={
           <div className="grid g2">
             <div className="card pad-l">
-              <h3>תחומי האחריות</h3>
+              <h3>{m.level ? 'תחומי האחריות של היחידה' : 'תחומי האחריות'}</h3>
               {isCdo ? (
                 <ul>
                   {idx.atlas.story.cdo.pillars.map((p) => (
@@ -128,9 +131,9 @@ export default function Person() {
             <dl className="kv">
               {m.since && (
                 <>
-                  <dt>בתפקיד מאז</dt>
+                  <dt>{isSelection(m) ? 'מועד הבחירה' : 'בתפקיד מאז'}</dt>
                   <dd>
-                    {m.since} {m.verify && <span className="tag warn">טעון אימות</span>}
+                    {m.since}{m.sinceKind ? ` (${m.sinceKind})` : ''} {m.verify && <span className="tag warn">טעון אימות</span>}
                   </dd>
                 </>
               )}

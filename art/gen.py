@@ -20,6 +20,9 @@ for j in jobs:
     prompt = Path(j["prompt_file"]).read_text(encoding="utf-8").strip() + "\n\n" + style
     ok, msg = False, ""
     for attempt in range(2):
-        ok, msg = generate(prompt, out, j.get("refs", []))
+        try:
+            ok, msg = generate(prompt, out, j.get("refs", []))
+        except Exception as e:  # a hung Codex run must not stop the rest of the list
+            ok, msg = False, type(e).__name__
         if ok: break
     print(("OK     " if ok else "FAILED ") + j["name"] + ": " + msg, flush=True)

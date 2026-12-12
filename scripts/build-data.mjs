@@ -444,6 +444,7 @@ const managers = [
       status: m.status, verify: !!m.verify, hidden,
       portrait: !hidden && PORTRAITS.has(key) ? `people/${key}.webp` : null,
       photoCredit: hidden ? null : m.photoCredit, photoSource: hidden ? null : m.photoSource, source: hidden ? null : m.source,
+      ...(m.level && { level: m.level }), ...(m.orgId && { orgId: m.orgId }), ...(m.former && { former: true, note: m.note }),
     };
   }),
   ...ST.EXTRA_MANAGERS.map((m) => ({ ...m, since: null, verify: false, hidden: false,
@@ -477,6 +478,25 @@ function buildOrg(node, depth = 0) {
   return out;
 }
 const org = buildOrg(ST.ORG);
+
+// קבוצות האנשים לפי סוג היחידה: מי מופיע בכל חלק, לפי סדר היחידות במבנה הארגוני
+const orgNode = (id, n = org) => (n.id === id ? n : n.children.reduce((f, c) => f || orgNode(id, c), null));
+managers.forEach((m) => m.orgId && !orgNode(m.orgId) && warn.push(`מנהל ${m.n}: צומת מבנה לא מוכר ${m.orgId}`));
+const peopleGroups = ST.PEOPLE_GROUPS.map((g) => ({
+  id: g.id, name: g.name, lead: g.lead,
+  parts: g.parts.map((p) => {
+    const cluster = p.cluster ? orgNode(p.cluster) : null;
+    if (p.cluster && !cluster) throw new Error(`קבוצת אנשים: אשכול לא מוכר ${p.cluster}`);
+    const people = cluster
+      ? cluster.children.flatMap((c) => managers.filter((m) => (c.unit ? m.unit === c.unit : m.orgId === c.id)))
+      : managers.filter((m) => m.unit === p.unit && (!p.level || (p.level === 'district') === (m.level === 'district')));
+    return { name: p.name || cluster?.name || null, note: p.note || null, people: people.map((m) => m.n) };
+  }),
+}));
+{
+  const seen = peopleGroups.flatMap((g) => g.parts.flatMap((p) => p.people));
+  managers.forEach((m) => seen.filter((n) => n === m.n).length !== 1 && warn.push(`מנהל ${m.n}: צריך להופיע בדיוק בקבוצה אחת בעמוד האנשים`));
+}
 const inOrg = new Set();
 (function walk(n) { n.unit && n.kind === 'unit' && inOrg.add(n.unit); n.children.forEach(walk); })(org);
 units.forEach((u) => inOrg.has(u.id) || warn.push(`יחידה חסרה במבנה: ${u.id}`));
@@ -497,6 +517,7 @@ const story = {
   rights: ST.RIGHTS,
   org,
   managers,
+  peopleGroups,
   cdo: { title: ST.CDO.title, lead: ST.CDO.lead, pillars: ST.CDO.pillars.map(({ match, ...p }) => p), entries: cdoEntries },
 };
 

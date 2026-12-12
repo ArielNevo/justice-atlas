@@ -11,6 +11,7 @@ import { fmt } from '../lib/format';
 import { EmblemMark, RightBadge, Glyph, GLYPHS } from '../components/Emblem';
 import { Icon } from '../components/ui';
 import { VaultImg } from '../components/Vault';
+import TeamList from '../components/Team';
 
 type N = HierarchyCircularNode<OrgNode>;
 
@@ -118,6 +119,10 @@ export default function OrgMap({ height = 640, initial }: { height?: number; ini
   const hoverNode = hover ? byId.get(hover) : null;
   const unit = selected.data.unit ? idx.unit.get(selected.data.unit) : null;
   const manager = selected.data.kind === 'unit' && unit ? idx.managerByUnit.get(unit.id) : selected.data.id === 'cdo' ? idx.atlas.story.managers.find((m) => m.orgId === 'cdo') : null;
+
+  const team = selected.data.kind === 'unit' && unit
+    ? (idx.teamByUnit.get(unit.id) ?? []).filter((m) => m.level === 'deputy')
+    : selected.data.kind === 'sub' ? idx.atlas.story.managers.filter((m) => m.orgId === selected.data.id) : [];
 
   const choose = (n: N) => {
     setSel(n.data.id);
@@ -303,6 +308,7 @@ export default function OrgMap({ height = 640, initial }: { height?: number; ini
               </div>
             </div>
           )}
+          {team.length > 0 && <TeamList people={team} />}
           <dl className="kv small" style={{ marginTop: 10 }}>
             {selected.data.staff != null && (<><dt>עובדים בפועל</dt><dd className="num">{fmt(selected.data.staff)}</dd></>)}
             {selected.data.opened != null && (<><dt>נפתחו ב-2025</dt><dd className="num">{fmt(selected.data.opened)}</dd></>)}

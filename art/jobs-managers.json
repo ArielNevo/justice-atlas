@@ -331,5 +331,185 @@
    "data/raw-managers/02.jpg",
    "data/raw-building/b4.png"
   ]
+ },
+ {
+  "name": "m44",
+  "out": "art/out/managers/44.png",
+  "prompt_file": "art/prompts/managers/_portrait_clean.txt",
+  "refs": [
+   "data/raw-managers/44.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m45",
+  "out": "art/out/managers/45.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/45.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m46",
+  "out": "art/out/managers/46.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/46.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m47",
+  "out": "art/out/managers/47.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/47.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m48",
+  "out": "art/out/managers/48.png",
+  "prompt_file": "art/prompts/managers/_portrait_clean.txt",
+  "refs": [
+   "data/raw-managers/48.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m50",
+  "out": "art/out/managers/50.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/50.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m51",
+  "out": "art/out/managers/51.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/51.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m52",
+  "out": "art/out/managers/52.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/52.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m53",
+  "out": "art/out/managers/53.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/53.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m54",
+  "out": "art/out/managers/54.png",
+  "prompt_file": "art/prompts/managers/_portrait_clean.txt",
+  "refs": [
+   "data/raw-managers/54.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m55",
+  "out": "art/out/managers/55.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/55.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m56",
+  "out": "art/out/managers/56.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/56.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m57",
+  "out": "art/out/managers/57.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/57.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m58",
+  "out": "art/out/managers/58.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/58.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m59",
+  "out": "art/out/managers/59.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/59.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m60",
+  "out": "art/out/managers/60.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/60.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m61",
+  "out": "art/out/managers/61.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/61.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m62",
+  "out": "art/out/managers/62.png",
+  "prompt_file": "art/prompts/managers/_portrait_clean.txt",
+  "refs": [
+   "data/raw-managers/62.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m63",
+  "out": "art/out/managers/63.png",
+  "prompt_file": "art/prompts/managers/_portrait_clean.txt",
+  "refs": [
+   "data/raw-managers/63.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m64",
+  "out": "art/out/managers/64.png",
+  "prompt_file": "art/prompts/managers/_portrait_clean.txt",
+  "refs": [
+   "data/raw-managers/64.jpg",
+   "data/raw-building/b4.png"
+  ]
  }
 ]

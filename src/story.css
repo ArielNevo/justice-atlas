@@ -355,7 +355,6 @@ button.chip .right-badge {
 @media (max-width: 900px) {
   .chapters {
     grid-template-columns: minmax(0, 1fr);
-    margin-top: -40px;
   }
 }
 
@@ -699,7 +698,7 @@ button.chip .right-badge {
   display: grid;
   grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
   gap: 18px;
-  margin: -70px 0 30px;
+  margin: 14px 0 30px;
   position: relative;
   z-index: 2;
   align-items: stretch;
@@ -731,6 +730,50 @@ button.chip .right-badge {
   border-radius: 12px;
   background: var(--card);
   font: inherit;
+}
+.people-jump {
+  margin: 14px 0 4px;
+}
+.people-group {
+  margin-top: 40px;
+}
+.people-group > h2 {
+  margin-bottom: 4px;
+  scroll-margin-top: calc(var(--header-h, 64px) + 50px);
+}
+.people-group > h2:focus {
+  outline: none;
+}
+.people-part + .people-part {
+  margin-top: 28px;
+}
+.people-part > h3 {
+  margin: 16px 0 0;
+  color: var(--ink-2);
+}
+@media (min-width: 1100px) {
+  .people-grid.five {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+.people-note {
+  margin-top: 12px;
+}
+.team-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 0 12px;
+}
+.team-list .mini-manager {
+  color: var(--ink);
+  height: calc(100% - 12px);
+}
+.team-list .mini-manager:hover {
+  text-decoration: none;
+  box-shadow: inset 0 0 0 1px var(--line-2);
 }
 .people-grid {
   display: grid;

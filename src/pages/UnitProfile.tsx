@@ -10,9 +10,10 @@ import type { Service, Unit, SectionKey } from '../lib/types';
 import NotFound from './NotFound';
 import { RightBadge, UnitEmblem } from '../components/Emblem';
 import { VaultImg } from '../components/Vault';
+import TeamList from '../components/Team';
 import { Breadcrumbs, EditorialTag, Info, Layered, NextSteps, RouteProgress, Term, useDepth } from '../components/Depth';
 import { usePerspective } from '../lib/perspective';
-import { big, pct0 } from '../lib/hebrew';
+import { big, isSelection, pct0 } from '../lib/hebrew';
 
 function years(s: Service) {
   const ys = new Set<string>();
@@ -145,6 +146,9 @@ export default function UnitProfile() {
   const g = idx.group.get(u.group)!;
   const journeys = idx.journeysByUnit.get(u.id) ?? [];
   const related = relatedUnits(u, idx);
+  const team = idx.teamByUnit.get(u.id) ?? [];
+  const deputies = team.filter((m) => m.level === 'deputy');
+  const districts = team.filter((m) => m.level === 'district');
   const links = idx.atlas.links.filter((l) => l.a === u.id || l.b === u.id);
   const tasks = u.doc?.tasks ?? [];
   const taskCounts = Object.keys(TASK_STATUS).map((s) => ({ s, n: tasks.filter((t) => t.status === s).length }));
@@ -223,6 +227,19 @@ export default function UnitProfile() {
           label3="לנתונים המלאים: כל שדות הכרטיסייה"
           level2={
             <>
+              {deputies.length + districts.length > 0 && (
+                <section className="section anchor" id="team">
+                  <SectionHead title="בעלי תפקידים בכירים" sub="לפי האתר הממשלתי והודעות המינוי" />
+                  {deputies.length > 0 && districts.length > 0 && <h3>המשנים</h3>}
+                  {deputies.length > 0 && <TeamList people={deputies} />}
+                  {districts.length > 0 && (
+                    <>
+                      <h3 style={{ marginTop: 20 }}>פרקליטי המחוז</h3>
+                      <TeamList people={districts} />
+                    </>
+                  )}
+                </section>
+              )}
               <section className="section anchor" id="numbers">
                 <SectionHead title="במספרים" sub="מה היחידה דיווחה, ומה חסר" />
           <div className="grid unit-stats">
@@ -767,7 +784,8 @@ function UnitIdentity({ unit }: { unit: Unit }) {
           {m.portrait && <VaultImg path={m.portrait} alt={`דיוקן מצויר של ${m.name}`} />}
           <div>
             <b>{m.name}</b>
-            <span className="tiny muted">{m.role}{m.since ? ` · מאז ${m.since}` : ''}</span>
+            <span className="tiny muted">{m.role}{m.since ? ` · ${isSelection(m) ? 'מועד הבחירה:' : 'מאז'} ${m.since}` : ''}</span>
+            {m.former && <span className="tag warn">פרש לאחרונה</span>}
           </div>
         </Link>
       )}

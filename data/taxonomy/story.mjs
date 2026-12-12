@@ -126,7 +126,15 @@ export const ORG = {
           note: 'חלק מהמשרד, באחריות המנהל הכללי. מבחינה מקצועית בראש המערך עומדת היועצת המשפטית לממשלה.',
           children: [
             { unit: 'state-attorney', children: [
-              { name: 'פרקליטויות המחוז', kind: 'cluster', children: sub(['פרקליטות מחוז צפון', 'פרקליטות מחוז חיפה', 'פרקליטות מחוז מרכז', 'פרקליטות מחוז תל אביב', 'פרקליטות מחוז ירושלים', 'פרקליטות מחוז דרום']) },
+              { name: 'פרקליטויות המחוז', kind: 'cluster', note: 'בכל מחוז פועלות פרקליטות פלילית ופרקליטות אזרחית, ובראש כל אחת פרקליט או פרקליטת מחוז. בתל אביב פועלת גם פרקליטות מיסוי וכלכלה.',
+                children: [
+                  { id: 'd-north', name: 'פרקליטות מחוז צפון', kind: 'sub' },
+                  { id: 'd-haifa', name: 'פרקליטות מחוז חיפה', kind: 'sub', note: 'הכהונה הקודמת בראש הפרקליטות האזרחית הסתיימה, ולא אותר פרסום על ממלא/ת תפקיד חדש/ה.' },
+                  { id: 'd-center', name: 'פרקליטות מחוז מרכז', kind: 'sub' },
+                  { id: 'd-tlv', name: 'פרקליטות מחוז תל אביב', kind: 'sub' },
+                  { id: 'd-jlm', name: 'פרקליטות מחוז ירושלים', kind: 'sub' },
+                  { id: 'd-south', name: 'פרקליטות מחוז דרום', kind: 'sub' },
+                ] },
               { name: 'מחלקות המטה', kind: 'cluster', children: sub(['המחלקה הפלילית', 'המחלקה האזרחית', 'המחלקה הכלכלית', 'המחלקה הפיסקלית', 'המחלקה לעניינים בין־לאומיים', 'המחלקה למשפט העבודה', 'מחלקת הבג"צים', 'המחלקה להנחיית תובעים', 'היחידה לאכיפה אזרחית', 'יחידת עררים', 'יחידת עיכוב הליכים', 'יחידת הסייבר', 'יחידת הניהול']) },
             ] },
             { unit: 'legislation', children: sub(['מחלקת ניהול ותפקידים מיוחדים', 'היחידה למשפט עברי', 'היחידה להבניית החקיקה', 'המחלקה למשפט ציבורי־חוקתי', 'המחלקה למשפט ציבורי־מנהלי', 'המחלקה למשפט אזרחי', 'המחלקה למשפט פלילי', 'המחלקה למשפט כלכלי', 'המחלקה למשפט בין־לאומי', 'הממונה על העזרה המשפטית']) },
@@ -170,7 +178,27 @@ export const MANAGER_UNIT = {
   29: 'strategy', 30: 'planning-appeals', 31: 'legislation', 32: 'legal-advisor', 33: 'pardons', 34: 'victims',
   35: 'disability', 36: 'natam', 37: 'judges-ombudsman', 38: 'state-attorney', 39: 'patents', 40: 'corporations',
   41: 'marriage-registrar',
+  43: 'hr-division', 44: 'digital-tech',
+  // משנים לפרקליט המדינה ופרקליטי המחוז
+  45: 'state-attorney', 46: 'state-attorney', 47: 'state-attorney', 48: 'state-attorney', 49: 'state-attorney', 50: 'state-attorney',
+  51: 'state-attorney', 52: 'state-attorney', 53: 'state-attorney', 54: 'state-attorney', 55: 'state-attorney', 56: 'state-attorney',
+  57: 'state-attorney', 58: 'state-attorney', 59: 'state-attorney', 60: 'state-attorney',
+  // המשנים ליועצת המשפטית לממשלה
+  61: 'legislation', 62: 'legislation', 63: 'legislation', 64: 'legislation',
 };
+
+/** סדר ההצגה בעמוד האנשים: קבוצות לפי סוג היחידה. כל חלק מפנה לאשכול במבנה הארגוני או ליחידה. */
+export const PEOPLE_GROUPS = [
+  { id: 'staff', name: 'המטה', lead: 'הסמנכ״לים וראשי האגפים שמנהלים את המשרד עצמו: אסטרטגיה, כספים, הון אנושי, רכש, דוברות וטכנולוגיה.', parts: [{ cluster: 'c-staff' }] },
+  { id: 'counsel', name: 'ייעוץ וחקיקה', lead: 'המשנים ליועצת המשפטית לממשלה, לפי תחומי המשפט שבאחריותם.', parts: [{ unit: 'legislation' }] },
+  { id: 'prosecution', name: 'פרקליטות המדינה', lead: 'פרקליט המדינה, המשנים שלו ופרקליטי המחוז.', parts: [
+    { unit: 'state-attorney', level: 'head', name: 'פרקליט המדינה והמשנים' },
+    { unit: 'state-attorney', level: 'district', name: 'פרקליטי המחוז', note: 'פרקליטות מחוז חיפה (אזרחי) לא מופיעה: הכהונה הקודמת הסתיימה, ולא אותר פרסום על ממלא/ת תפקיד חדש/ה.' } ] },
+  { id: 'service', name: 'יחידות שנותנות שירות', lead: 'היחידות שהציבור פוגש: רישום, רישוי, ייצוג, סיוע והגנה על זכויות.', parts: [
+    { cluster: 'c-business' }, { cluster: 'c-social' }, { cluster: 'c-aid' }, { cluster: 'c-justice' } ] },
+  { id: 'complaints', name: 'תלונות ציבור', lead: 'הגופים שבודקים תלונות על שופטים, על מייצגי המדינה ועל חקירות.', parts: [{ cluster: 'c-complaints' }] },
+  { id: 'courts', name: 'בתי דין וועדות ערר', lead: 'מי שמנהלים את בתי הדין ואת ועדות הערר שבמשרד.', parts: [{ cluster: 'c-courts' }] },
+];
 
 export const EXTRA_MANAGERS = [
   { n: 42, name: 'ד״ר אריאל נבו', role: 'מנהל נתונים ובינה מלאכותית (CDO)', unit: null, orgId: 'cdo',

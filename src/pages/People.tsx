@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useAtlas } from '../lib/data';
 import { useDocTitle, useQueryState } from '../lib/hooks';
+import { isSelection } from '../lib/hebrew';
 import { norm } from '../lib/search';
 import type { Manager } from '../lib/types';
 import { EmblemMark, RightBadge, UnitEmblem } from '../components/Emblem';
@@ -33,7 +34,7 @@ function PersonCard({ m, featured }: { m: Manager; featured?: boolean }) {
         <span className="person-emblem">{u ? <UnitEmblem unit={u} size={40} /> : <EmblemMark glyph="spark" color="#8C6BB1" accent="#2E9C95" size={40} />}</span>
       </div>
       <div className="person-body">
-        <div className="person-unit">{u?.short ?? m.unitName}</div>
+        <div className="person-unit">{m.level === 'district' ? m.unitName : u?.short ?? m.unitName}</div>
         {m.hidden ? (
           <>
             <h3 className="muted">המינוי טעון אימות</h3>
@@ -46,9 +47,10 @@ function PersonCard({ m, featured }: { m: Manager; featured?: boolean }) {
           </>
         )}
         <div className="person-meta">
-          {m.since && <span>מאז {m.since}</span>}
+          {m.since && <span>{isSelection(m) ? 'מועד הבחירה:' : 'מאז'} {m.since}</span>}
+          {m.former && <span className="tag warn">פרש לאחרונה</span>}
           {m.verify && !m.hidden && <span className="tag warn">טעון אימות</span>}
-          {u?.story && <span className="person-guard">{u.story.guard}</span>}
+          {u?.story && !m.level && <span className="person-guard">{u.story.guard}</span>}
         </div>
       </div>
     </Link>
@@ -58,23 +60,32 @@ function PersonCard({ m, featured }: { m: Manager; featured?: boolean }) {
 export default function People() {
   const idx = useAtlas();
   useDocTitle('האנשים');
-  const { managers, rights } = idx.atlas.story;
+  const { managers, rights, peopleGroups } = idx.atlas.story;
   const [q, setQ] = useQueryState('q', '');
   const [r, setR] = useQueryState('right', '');
   const ariel = managers.find((m) => m.orgId === 'cdo');
 
-  const list = useMemo(() => {
+  // הקבוצות לפי סוג היחידה באות מהמבנה הארגוני; החיפוש והסינון פועלים בתוכן
+  const groups = useMemo(() => {
     const nq = norm(q);
-    return managers
-      .filter((m) => m !== ariel)
-      .filter((m) => {
-        const u = m.unit ? idx.unit.get(m.unit) : null;
-        if (r && !u?.story?.rights.includes(r)) return false;
-        if (!nq) return true;
-        return norm(`${m.name ?? ''} ${m.role ?? ''} ${m.unitName} ${u?.name ?? ''}`).includes(nq);
-      })
-      .sort((a, b) => Number(!!b.portrait) - Number(!!a.portrait) || (a.unitName > b.unitName ? 1 : -1));
-  }, [managers, idx, q, r, ariel]);
+    const byN = new Map(managers.map((m) => [m.n, m]));
+    const fits = (m: Manager) => {
+      if (m === ariel) return !!(nq && norm(`${m.name} ${m.role}`).includes(nq));
+      const u = m.unit ? idx.unit.get(m.unit) : null;
+      if (r && !u?.story?.rights.includes(r)) return false;
+      return !nq || norm(`${m.name ?? ''} ${m.role ?? ''} ${m.unitName} ${u?.name ?? ''}`).includes(nq);
+    };
+    return peopleGroups
+      .map((g) => ({ ...g, parts: g.parts.map((p) => ({ ...p, list: p.people.map((n) => byN.get(n)!).filter(fits) })).filter((p) => p.list.length) }))
+      .map((g) => ({ ...g, count: g.parts.reduce((s, p) => s + p.list.length, 0) }))
+      .filter((g) => g.count);
+  }, [managers, peopleGroups, idx, q, r, ariel]);
+  const shown = groups.reduce((s, g) => s + g.count, 0);
+  const goTo = (id: string) => {
+    const el = document.getElementById('people-' + id);
+    el?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    el?.focus({ preventScroll: true });
+  };
 
   const withPortrait = managers.filter((m) => m.portrait).length;
 
@@ -87,7 +98,7 @@ export default function People() {
           <div className="kicker light">האנשים</div>
           <h1>מי שומר על הזכויות</h1>
           <p className="lede">
-            {managers.length} מנהלות ומנהלים שמובילים את היחידות. כל דיוקן צויר מחדש על רקע הקמפוס של משרד המשפטים בירושלים, כדי שהאטלס יספר גם על האנשים ולא רק על המספרים.
+            {managers.length} בעלות ובעלי תפקידים שמובילים את המשרד ואת היחידות. כל דיוקן צויר מחדש על רקע הקמפוס של משרד המשפטים בירושלים, כדי שהאטלס יספר גם על האנשים ולא רק על המספרים.
           </p>
         </div>
       </section>
@@ -125,21 +136,41 @@ export default function People() {
             ))}
           </div>
         </div>
-        <p className="small muted">
-          מציגים {list.length} מתוך {managers.length - (ariel ? 1 : 0)}. לא לכל המנהלים נמצאה תמונה עם זיהוי ודאי ({withPortrait} דיוקנאות), ולמי שאין, מוצג הסמל של היחידה.
+        <p className="small muted" role="status">
+          מציגים {shown} מתוך {managers.length - (ariel ? 1 : 0)}. לא לכולם נמצאה תמונה עם זיהוי ודאי ({withPortrait} דיוקנאות), ולמי שאין, מוצג הסמל של היחידה.
         </p>
-        {list.length === 0 ? (
-          <div className="empty card pad-l">לא נמצאו מנהלים שמתאימים לחיפוש. נסו מילה אחרת או הסירו את סינון הזכות.</div>
-        ) : (
-          <div className="people-grid">
-            {list.map((m) => (
-              <PersonCard key={m.n} m={m} />
+        {groups.length > 1 && (
+          <nav className="people-jump chips" aria-label="מעבר לקבוצה">
+            {groups.map((g) => (
+              <button key={g.id} type="button" className="chip" onClick={() => goTo(g.id)}>
+                {g.name} <span className="muted num">{g.count}</span>
+              </button>
             ))}
-          </div>
+          </nav>
         )}
+        {groups.length === 0 && (
+          <div className="empty card pad-l">לא נמצאו אנשים שמתאימים לחיפוש. נסו מילה אחרת או הסירו את סינון הזכות.</div>
+        )}
+        {groups.map((g) => (
+          <section key={g.id} className="people-group" aria-labelledby={'people-' + g.id}>
+            <h2 id={'people-' + g.id} tabIndex={-1}>{g.name}</h2>
+            <p className="muted">{g.lead}</p>
+            {g.parts.map((p) => (
+              <div key={p.name} className="people-part">
+                {g.parts.length > 1 && <h3>{p.name}</h3>}
+                <div className={'people-grid' + (p.list.length === 5 ? ' five' : '')}>
+                  {p.list.map((m) => (
+                    <PersonCard key={m.n} m={m} />
+                  ))}
+                </div>
+                {p.note && !q && !r && <p className="small muted people-note">{p.note}</p>}
+              </div>
+            ))}
+          </section>
+        ))}
         <NextSteps path="/people" />
         <div className="card pad-l small muted" style={{ marginTop: 28 }}>
-          <b>על המידע והדיוקנאות.</b> השמות, התפקידים ומועדי המינוי לקוחים מגיליון "מנהלי יחידות" שבתיקיית הפרויקט (תאריך חתך: 10 בדצמבר 2026), שנאסף ממקורות פומביים, ונבדקו שוב ב-12 בדצמבר 2026 מול האתר הממשלתי. מועד שמסומן הוא מועד הפרסום או הבחירה שאותר, ולא בהכרח מועד הכניסה לתפקיד. הדיוקנאות הם ציורים שנוצרו בבינה מלאכותית (ChatGPT) על בסיס תמונות מקור, והקרדיט לכל תמונה מופיע בדף האישי, בשלב "לחקור".
+          <b>על המידע והדיוקנאות.</b> השמות, התפקידים ומועדי המינוי לקוחים מגיליון "מנהלי יחידות" שבתיקיית הפרויקט (תאריך חתך: 10 בדצמבר 2026), שנאסף ממקורות פומביים, ונבדקו שוב ב-12 בדצמבר 2026 מול האתר הממשלתי. המשנים ופרקליטי המחוז נאספו ב-13 בדצמבר 2026 מעמודי היחידות ומהודעות המינוי. מועד שמסומן הוא מועד הפרסום או הבחירה שאותר, ולא בהכרח מועד הכניסה לתפקיד. הדיוקנאות הם ציורים שנוצרו בבינה מלאכותית (ChatGPT) על בסיס תמונות מקור, והקרדיט לכל תמונה מופיע בדף האישי, בשלב "לחקור".
         </div>
       </div>
     </>

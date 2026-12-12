@@ -28,3 +28,6 @@ export const pct0 = (n: number | null | undefined) => (n == null ? '—' : '⁦'
 
 /** ערך במיליוני ש"ח כפי שמופיע בספר התקציב ("6,284.4") ← מספר */
 export const millions = (s: string | undefined) => (s ? Number(s.replace(/,/g, '')) * 1e6 : null);
+
+/** חלק מהמועדים הם מועד הבחירה לתפקיד ולא תחילת הכהונה, ולכן לא כותבים עליהם "מאז" */
+export const isSelection = (m: { sinceKind?: string | null }) => /בחיר/.test(m.sinceKind ?? '');

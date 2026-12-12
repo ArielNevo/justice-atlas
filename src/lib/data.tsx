@@ -23,6 +23,8 @@ export interface Index {
   right: Map<string, Right>;
   unitsByRight: Map<string, Unit[]>;
   managerByUnit: Map<string, Manager>;
+  /** בעלי תפקידים בכירים בתוך היחידה: משנים ופרקליטי מחוז */
+  teamByUnit: Map<string, Manager[]>;
 }
 
 function push<K, V>(m: Map<K, V[]>, k: K, v: V) {
@@ -76,7 +78,12 @@ export function buildIndex(atlas: Atlas): Index {
       atlas.units.forEach((u) => u.story?.rights.forEach((r) => push(m, r, u)));
       return m;
     })(),
-    managerByUnit: new Map(atlas.story.managers.filter((m) => m.unit).map((m) => [m.unit as string, m])),
+    managerByUnit: new Map(atlas.story.managers.filter((m) => m.unit && !m.level).map((m) => [m.unit as string, m])),
+    teamByUnit: (() => {
+      const t = new Map<string, Manager[]>();
+      atlas.story.managers.forEach((m) => m.unit && m.level && push(t, m.unit, m));
+      return t;
+    })(),
   };
 }
 
