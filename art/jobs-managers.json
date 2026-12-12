@@ -268,5 +268,68 @@
    "data/raw-managers/42-ariel.jpg",
    "data/raw-building/b4.png"
   ]
+ },
+ {
+  "name": "m04",
+  "out": "art/out/managers/04.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/04.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m05",
+  "out": "art/out/managers/05.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/05.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m06",
+  "out": "art/out/managers/06.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/06.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m11",
+  "out": "art/out/managers/11.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/11.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m19",
+  "out": "art/out/managers/19.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/19.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m28",
+  "out": "art/out/managers/28.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/28.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m02",
+  "out": "art/out/managers/02.png",
+  "prompt_file": "art/prompts/managers/_portrait.txt",
+  "refs": [
+   "data/raw-managers/02.jpg",
+   "data/raw-building/b4.png"
+  ]
  }
 ]

@@ -1262,7 +1262,7 @@ td .sub {
 .task:last-child {
   border-bottom: 0;
 }
-.light {
+.status-light {
   width: 12px;
   height: 12px;
   border-radius: 50%;

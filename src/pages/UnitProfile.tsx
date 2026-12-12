@@ -204,6 +204,11 @@ export default function UnitProfile() {
               </div>
             </div>
           </div>
+          {idx.atlas.story.org.children.some((n) => n.independent && n.unit === u.id) && (
+            <p className="small" style={{ marginTop: 12 }}>
+              <b>יחידה עצמאית באחריות שר המשפטים.</b> היא פועלת לצד המשרד ואינה כפופה למנהל הכללי. <Link to="/rights#map">למפת המשרד</Link>
+            </p>
+          )}
           {!u.hasCard && (
             <div className="empty" style={{ marginTop: 14, borderColor: 'var(--coral)' }}>
               ליחידה הזו אין כרטיסייה בסבב הנוכחי{u.outsideRound ? ' (היא מחוץ לסבב הכרטיסיות)' : ''}. כל מה שמוצג כאן מגיע ממסמך הידע המרכז ומהמיפוי העריכתי.
@@ -391,7 +396,7 @@ export default function UnitProfile() {
               <div className="card">
                 {tasks.map((t, i) => (
                   <div key={i} className="task">
-                    <span className="light" style={{ background: TASK_STATUS[t.status]?.color ?? '#ccc' }} aria-hidden />
+                    <span className="status-light" style={{ background: TASK_STATUS[t.status]?.color ?? '#ccc' }} aria-hidden />
                     <span style={{ flex: 1 }}>{t.task}</span>
                     <TaskStatus status={t.status} />
                   </div>
@@ -411,7 +416,7 @@ export default function UnitProfile() {
                   .map((c) => (
                     <div key={c.s} className="small" style={{ display: 'flex', justifyContent: 'space-between' }}>
                       <span>
-                        <span className="light" style={{ display: 'inline-block', marginInlineEnd: 6, marginTop: 0, verticalAlign: 'middle', background: TASK_STATUS[c.s].color }} />
+                        <span className="status-light" style={{ display: 'inline-block', marginInlineEnd: 6, marginTop: 0, verticalAlign: 'middle', background: TASK_STATUS[c.s].color }} />
                         {c.s}
                       </span>
                       <b className="num">{c.n}</b>

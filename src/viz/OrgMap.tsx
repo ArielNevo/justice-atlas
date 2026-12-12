@@ -14,11 +14,15 @@ import { VaultImg } from '../components/Vault';
 
 type N = HierarchyCircularNode<OrgNode>;
 
+const INDEPENDENT_COLOR = '#64788A';
+
 const KIND_LABEL: Record<string, string> = {
-  root: 'המשרד', branch: 'זרוע', cluster: 'אשכול', unit: 'יחידה', 'unit-like': 'יחידה', sub: 'תת־יחידה', service: 'שירות', external: 'גוף נפרד',
+  root: 'בראש המשרד', branch: 'הנהלת המשרד', cluster: 'אשכול', unit: 'יחידה', 'unit-like': 'יחידה', sub: 'תת־יחידה', service: 'שירות', external: 'יחידה עצמאית',
 };
 
 function weightOf(n: OrgNode): number {
+  // ליחידות העצמאיות אין נתוני מצבה באטלס, ולכן הגודל שלהן קבוע
+  if (n.independent) return 90;
   if (n.kind === 'unit') return Math.max(8, n.staff ?? 8) ** 0.72;
   if (n.kind === 'unit-like' || n.kind === 'external') return 14;
   return 6;
@@ -59,14 +63,19 @@ export default function OrgMap({ height = 640, initial }: { height?: number; ini
   const ox = (W - size) / 2;
   const oy = (H - size) / 2;
 
+  // האשכולות שמתחת למנהל הכללי, כולל ייעוץ, חקיקה ופרקליטות
+  const clusters = useMemo(() => root.children?.find((b) => b.data.id === 'dg')?.children ?? [], [root]);
+
   const branchColor = useMemo(() => {
-    const pal = ['#2459A6', '#2E9C95', '#E88D54'];
+    const pal = ['#2459A6', '#2E9C95', '#E88D54', '#8C6BB1', '#C0504D', '#B8860B', '#4F7F3A', '#3F7C9C'];
     const m = new Map<string, string>();
-    root.children?.forEach((b, i) => b.each((d) => m.set(d.data.id, pal[i % pal.length])));
+    root.children?.forEach((b) => b.data.independent && b.each((d) => m.set(d.data.id, INDEPENDENT_COLOR)));
+    clusters.forEach((b, i) => b.each((d) => m.set(d.data.id, pal[i % pal.length])));
     return m;
-  }, [root]);
+  }, [root, clusters]);
 
   const colorOf = (n: N) => {
+    if (n.data.independent) return INDEPENDENT_COLOR;
     if (colorBy === 'branch') return branchColor.get(n.data.id) ?? '#64788A';
     const r = n.data.rights[0] ?? n.ancestors().find((a) => a.data.rights.length)?.data.rights[0];
     return idx.right.get(r ?? '')?.color ?? '#64788A';
@@ -131,7 +140,7 @@ export default function OrgMap({ height = 640, initial }: { height?: number; ini
         <div className="row gap-s">
           <div className="seg small" role="group" aria-label="צביעה">
             <button type="button" aria-pressed={colorBy === 'right'} onClick={() => setColorBy('right')}>לפי זכות</button>
-            <button type="button" aria-pressed={colorBy === 'branch'} onClick={() => setColorBy('branch')}>לפי זרוע</button>
+            <button type="button" aria-pressed={colorBy === 'branch'} onClick={() => setColorBy('branch')}>לפי אשכול</button>
           </div>
           <button type="button" className="icon-btn light" onClick={() => zoomBy(1.6)} aria-label="התקרבות"><Icon name="plus" /></button>
           <button type="button" className="icon-btn light" onClick={() => zoomBy(1 / 1.6)} aria-label="התרחקות"><Icon name="minus" /></button>
@@ -169,7 +178,7 @@ export default function OrgMap({ height = 640, initial }: { height?: number; ini
                       stroke={isSel ? '#F4BF36' : n.children ? c : '#fff'}
                       strokeOpacity={n.children ? 0.55 : 0.9}
                       strokeWidth={(isSel ? 3 : isHover ? 2 : n.children ? 1.2 : 0.8) / k}
-                      strokeDasharray={kind === 'external' || n.data.id === 'separate' ? `${4 / k} ${3 / k}` : undefined}
+                      strokeDasharray={n.data.independent ? `${4 / k} ${3 / k}` : undefined}
                       style={{ cursor: 'pointer' }}
                       onMouseEnter={() => setHover(n.data.id)}
                       onMouseLeave={() => setHover(null)}
@@ -211,6 +220,7 @@ export default function OrgMap({ height = 640, initial }: { height?: number; ini
                     y = n.y - n.r + 16 / k;
                   } else show = onScreen > (kind === 'service' || kind === 'sub' ? 30 : 26);
                   if (kind === 'root') show = false;
+                  if (n.data.independent && onScreen < 60) return null; // הכיתוב שלהן מצויר בנפרד, ליד העיגול
                   if (!show) return null;
                   const fs = (parent ? (kind === 'branch' ? 15 : 13) : kind === 'service' || kind === 'sub' ? 11 : 12) / k;
                   const max = Math.max(6, Math.floor((onScreen * (parent ? 1.7 : 2.3)) / (fs * k * 0.58)));
@@ -236,13 +246,37 @@ export default function OrgMap({ height = 640, initial }: { height?: number; ini
                     </text>
                   );
                 })}
+                {/* היחידות העצמאיות קטנות במבט המלא, ולכן השם שלהן מופיע ליד העיגול ונשאר בתוך המסך */}
+                {nodes.map((n) => {
+                  if (!n.data.independent || n.r * k >= 60) return null;
+                  const above = n.y <= size / 2;
+                  const sx = Math.min(W - 58, Math.max(58, t.x + (ox + n.x) * k));
+                  return (
+                    <text
+                      key={'i' + n.data.id}
+                      x={(sx - t.x) / k - ox}
+                      y={n.y + (above ? -1 : 1) * (n.r + 12 / k)}
+                      textAnchor="middle"
+                      dominantBaseline="middle"
+                      fontSize={12.5 / k}
+                      fontWeight={700}
+                      fill="#102A43"
+                      stroke="#FFFDF8"
+                      strokeWidth={3.5 / k}
+                      paintOrder="stroke"
+                      pointerEvents="none"
+                    >
+                      {n.data.name}
+                    </text>
+                  );
+                })}
               </g>
             </g>
           </svg>
           <div className="orgmap-hint small">גלגלת או צביטה לזום · גרירה להזזה · לחיצה על עיגול כדי להתמקד</div>
         </div>
         <aside className="orgmap-panel card">
-          <div className="tiny muted">{KIND_LABEL[selected.data.kind]}</div>
+          <div className="tiny muted">{selected.data.independent ? 'יחידה עצמאית' : KIND_LABEL[selected.data.kind]}</div>
           <div className="row gap-s" style={{ alignItems: 'center', marginTop: 4 }}>
             {(selected.data.kind === 'unit' || selected.data.kind === 'unit-like') && (
               <EmblemMark glyph={selected.data.glyph ?? 'spark'} color={idx.right.get(selected.data.rights[0])?.color ?? '#64788A'} accent={idx.right.get(selected.data.rights[1] ?? '')?.color} size={52} />
@@ -294,16 +328,17 @@ export default function OrgMap({ height = 640, initial }: { height?: number; ini
             </div>
           )}
           <p className="tiny muted" style={{ marginTop: 12 }}>
-            גודל העיגול של יחידה משקף את מספר העובדים בפועל (בדחיסה, כדי שגם יחידות קטנות ייראו). השיוך לזכויות עריכתי. המבנה מבוסס על תרשים המבנה של המשרד (2023), מעודכן ליחידות שבכרטיסיות.
+            גודל העיגול של יחידה משקף את מספר העובדים בפועל (בדחיסה, כדי שגם יחידות קטנות ייראו). השיוך לזכויות עריכתי. קו מקווקו מסמן יחידה עצמאית באחריות השר; הגודל שלה קבוע ואינו משקף עובדים. המבנה מבוסס על תרשים המבנה של המשרד (2023), מעודכן ליחידות שבכרטיסיות.
           </p>
           <div className="legend-rights">
             {colorBy === 'right'
               ? rights.map((r) => (
                   <span key={r.id}><i style={{ background: r.color }} />{r.short}</span>
                 ))
-              : root.children?.map((b) => (
+              : clusters.map((b) => (
                   <span key={b.data.id}><i style={{ background: branchColor.get(b.data.id) }} />{b.data.name}</span>
                 ))}
+            <span><i style={{ background: INDEPENDENT_COLOR }} />יחידות עצמאיות</span>
           </div>
         </aside>
       </div>

@@ -461,6 +461,7 @@ function buildOrg(node, depth = 0) {
     kind: u ? 'unit' : node.kind || 'sub',
     unit: u ? u.id : null,
     note: node.note || null,
+    independent: !!node.independent,
     rights: u ? u.story?.rights || [] : node.rights || [],
     glyph: u ? u.story?.glyph : node.glyph || null,
     guard: u ? u.story?.guard : node.guard || null,

@@ -290,6 +290,8 @@ export interface OrgNode {
   kind: 'root' | 'branch' | 'cluster' | 'unit' | 'unit-like' | 'sub' | 'service' | 'external';
   unit: string | null;
   note?: string | null;
+  /** יחידה עצמאית באחריות השר, שאינה כפופה למנהל הכללי */
+  independent?: boolean;
   rights: string[];
   glyph?: string | null;
   guard?: string | null;

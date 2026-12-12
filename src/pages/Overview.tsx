@@ -177,7 +177,7 @@ export default function Overview() {
             <HowToRead>
               <ul>
                 <li>"מטה המשרד" כולל את יחידות המטה ויחידות נוספות שאין להן תכנית נפרדת.</li>
-                <li>מערכת בתי המשפט ורשות האכיפה והגבייה מתוקצבות בסעיף 08, אבל הן גופים נפרדים מהמשרד.</li>
+                <li>מערכת בתי המשפט ורשות האכיפה והגבייה מתוקצבות בסעיף 08. אלה יחידות עצמאיות באחריות שר המשפטים, והן אינן כפופות למנהל הכללי של המשרד.</li>
                 <li>"רזרבה" אינה יחידה. היא מוצגת כדי שהסכום יהיה שלם.</li>
               </ul>
             </HowToRead>
@@ -193,7 +193,7 @@ export default function Overview() {
                 display: budgetBy === 'gross' ? (p.g != null ? `${fmt(p.g)} מ׳ ₪` : undefined) : p.pos != null ? `${fmt(p.pos)} משרות` : undefined,
                 color: p.code === '0854' || p.code === '0855' ? '#9fb0bf' : p.unit ? idx.group.get(p.unit.group)?.color : '#64788A',
                 href: p.unit ? '/unit/' + p.unit.id : undefined,
-                sub: p.code === '0854' || p.code === '0855' ? 'גוף נפרד שמתוקצב בסעיף 08' : undefined,
+                sub: p.code === '0854' || p.code === '0855' ? 'יחידה עצמאית באחריות השר' : undefined,
               }))}
             />
             <SourceNote source="מסמך הידע המרכז, לפי הצעת התקציב [ציבורי]" period="הצעת 2026" />
