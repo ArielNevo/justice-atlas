@@ -149,8 +149,6 @@
 .hero-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .sources-line p { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; color: var(--slate); margin: 0; font-size: 0.95rem; }
 
-/* הסבר קולי: לא צף מעל התוכן */
-.agent-panel.embedded { position: relative; inset: auto; width: 100%; max-width: 420px; animation: none; z-index: auto; }
 
 @media (prefers-reduced-motion: reduce) {
   .level, .ns-card, .deeper { animation: none !important; transition: none !important; }

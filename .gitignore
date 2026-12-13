@@ -27,3 +27,5 @@ docs/screenshots/
 art/narration/
 # דוח Lighthouse המלא כולל צילומי מסך של תוכן מפוענח: לא עולה לגיט. הסיכום (ציונים בלבד) כן.
 docs/lighthouse/*.html
+art/video/guide/takes/
+art/video/guide/*.log

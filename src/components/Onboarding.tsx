@@ -103,7 +103,7 @@ function Welcome({ go, onClose }: { go: (k: OnboardingKind) => void; onClose: ()
         </button>
       </div>
       <button type="button" className="link-btn ob-agent" onClick={() => go('agent')}>
-        <Icon name="mic" /> או: הסבר קולי קצר של ד״ר אריאל נבו (אווטאר מונפש בבינה מלאכותית)
+        <Icon name="mic" /> או: סרטון קצר של ד״ר אריאל נבו, איך מתמצאים באתר (אווטאר מונפש בבינה מלאכותית)
       </button>
     </Dialog>
   );

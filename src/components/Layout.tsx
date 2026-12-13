@@ -151,7 +151,7 @@ function HowToItems({ onAgent, close }: { onAgent: () => void; close: () => void
       </button>
       <button type="button" role="menuitem" onClick={() => (close(), onAgent())}>
         <b>
-          <Icon name="mic" /> הסבר קולי קצר
+          <Icon name="mic" /> סרטון: איך מתמצאים באתר
         </b>
         <span>ד״ר אריאל נבו מציג את האטלס (אווטאר מונפש בבינה מלאכותית)</span>
       </button>

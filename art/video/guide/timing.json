@@ -1,0 +1,41 @@
+{
+ "duration": 41.723,
+ "lines": [
+  {
+   "id": "g1",
+   "take": "g1-take2",
+   "start": 0.4,
+   "end": 5.256
+  },
+  {
+   "id": "g2",
+   "take": "g2-take5",
+   "start": 5.806,
+   "end": 12.968
+  },
+  {
+   "id": "g3",
+   "take": "g3-take3",
+   "start": 13.518,
+   "end": 20.089
+  },
+  {
+   "id": "g4",
+   "take": "g4-take22",
+   "start": 20.639,
+   "end": 26.831
+  },
+  {
+   "id": "g5",
+   "take": "g5-take3",
+   "start": 27.381,
+   "end": 33.418
+  },
+  {
+   "id": "g6",
+   "take": "g6-take4",
+   "start": 33.968,
+   "end": 40.723
+  }
+ ]
+}
