@@ -511,5 +511,41 @@
    "data/raw-managers/64.jpg",
    "data/raw-building/b4.png"
   ]
+ },
+ {
+  "name": "m21",
+  "out": "art/out/managers/21.png",
+  "prompt_file": "art/prompts/managers/_portrait_smile.txt",
+  "refs": [
+   "data/raw-managers/21.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m43",
+  "out": "art/out/managers/43.png",
+  "prompt_file": "art/prompts/managers/_portrait_smile.txt",
+  "refs": [
+   "data/raw-managers/43.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m41",
+  "out": "art/out/managers/41.png",
+  "prompt_file": "art/prompts/managers/_portrait_smile.txt",
+  "refs": [
+   "data/raw-managers/41.jpg",
+   "data/raw-building/b4.png"
+  ]
+ },
+ {
+  "name": "m07",
+  "out": "art/out/managers/07.png",
+  "prompt_file": "art/prompts/managers/_portrait_smile.txt",
+  "refs": [
+   "data/raw-managers/07.jpg",
+   "data/raw-building/b4.png"
+  ]
  }
 ]

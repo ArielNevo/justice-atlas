@@ -79,7 +79,7 @@ export function PerspectiveSwitcher() {
   const { perspective, set } = usePerspective();
   return (
     <div className="lens-menu persp-menu" ref={ref}>
-      <button type="button" className="persp-btn" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((o) => !o)} aria-label={`נקודת מבט: ${perspective?.name ?? 'לא נבחרה'}. החלפה`}>
+      <button type="button" className="persp-btn" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((o) => !o)} aria-label={`אני מסתכל/ת כ: ${perspective?.name ?? 'בחרו'}. החלפת נקודת המבט`}>
         <span className="pb-label">אני מסתכל/ת כ:</span> <b>{perspective?.name ?? 'בחרו'}</b> <Icon name="chevron" />
       </button>
       {open && (
@@ -167,11 +167,12 @@ function HowToItems({ onAgent, close }: { onAgent: () => void; close: () => void
 
 function Brand() {
   return (
-    <Link to="/" className="brand" aria-label="Justice Atlas, לדף הבית">
+    <Link to="/" className="brand">
       <span className="brand-mark" aria-hidden />
       <span className="brand-text">
         <span className="brand-en">JUSTICE ATLAS</span>
         <span className="brand-he">משרד המשפטים בנתונים</span>
+        <span className="sr-only">, לדף הבית</span>
       </span>
     </Link>
   );
@@ -329,7 +330,7 @@ export default function Layout({ children, onLock }: { children: ReactNode; onLo
             <strong>Justice Atlas · משרד המשפטים בנתונים</strong>
             <div>
               פותח ביחידת ה-CDO, משרד המשפטים. הנתונים מבוססים על {atlas.meta.cardsCount} כרטיסיות "הערכת מצב יחידה" ועל מסמך הידע המרכז. עדכון אחרון של הנתונים: {new Date(atlas.meta.builtAt).toLocaleDateString('he-IL')}.{' '}
-              <Link to="/data">על הנתונים והמקורות</Link>
+              <Link to="/data">על הנתונים והמקורות</Link> · <a href={BASE + 'accessibility.html'}>הצהרת נגישות</a>
             </div>
           </div>
           <div className="footer-logos">

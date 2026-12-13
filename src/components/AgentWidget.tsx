@@ -71,7 +71,13 @@ export default function AgentWidget({ onClose, embedded = false }: { onClose?: (
     tick();
   };
 
-  useEffect(() => () => cancelAnimationFrame(raf.current), []);
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(raf.current);
+      window.dispatchEvent(new Event('atlas:agent-closed'));
+    },
+    [],
+  );
 
   const toggle = () => {
     const el = mediaRef.current;

@@ -1,3 +1,4 @@
+import { ink } from '../lib/ink';
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useAtlas } from '../lib/data';
@@ -26,7 +27,7 @@ function Flywheel({ active, onPick }: { active: string; onPick: (id: string) => 
   const pillars = idx.atlas.story.cdo.pillars;
   const S = 420, c = S / 2, R = 140;
   return (
-    <svg viewBox={`0 0 ${S} ${S}`} className="flywheel" role="img" aria-label="ארבעת כיווני הפעולה סובבים סביב הערך לאזרח">
+    <svg viewBox={`0 0 ${S} ${S}`} className="flywheel" role="group" aria-label="ארבעת כיווני הפעולה סובבים סביב הערך לאזרח">
       <defs>
         <marker id="fw-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0 0 10 5 0 10z" fill="#F4BF36" />
@@ -163,7 +164,7 @@ export default function DataAI() {
                   <UnitEmblem unit={u} size={40} />
                   <div>
                     <b>{u.short}</b>
-                    <div className="tiny" style={{ color: pil.color }}>{pil.name}</div>
+                    <div className="tiny" style={{ color: ink(pil.color) }}>{pil.name}</div>
                   </div>
                 </div>
                 <p>{e.text}</p>
@@ -212,7 +213,7 @@ export default function DataAI() {
           <div className="matrix-row head">
             <span />
             {cdo.pillars.map((x) => (
-              <button key={x.id} type="button" className={'matrix-h' + (p === x.id ? ' on' : '')} style={{ color: x.color }} onClick={() => setP(p === x.id ? '' : x.id)}>
+              <button key={x.id} type="button" className={'matrix-h' + (p === x.id ? ' on' : '')} style={{ color: ink(x.color) }} onClick={() => setP(p === x.id ? '' : x.id)}>
                 <Glyph name={x.glyph} size={18} /> {x.name}
               </button>
             ))}
@@ -250,7 +251,7 @@ export default function DataAI() {
                 <div className="entry-tags">
                   {e.pillars.map((x) => {
                     const pp = cdo.pillars.find((y) => y.id === x)!;
-                    return <span key={x} className="tag" style={{ background: pp.color + '22', color: pp.color }}>{pp.name}</span>;
+                    return <span key={x} className="tag" style={{ background: pp.color + '22', color: ink(pp.color) }}>{pp.name}</span>;
                   })}
                   {e.tag && <span className="tiny muted">{TAG_LABEL[e.tag] ?? e.tag}</span>}
                 </div>

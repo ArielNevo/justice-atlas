@@ -154,7 +154,7 @@ export default function OrgMap({ height = 640, initial }: { height?: number; ini
       </div>
       <div className="orgmap-body">
         <div ref={ref} className="orgmap-canvas" style={{ height: H }}>
-          <svg ref={svgRef} width={W} height={H} role="img" aria-label="מפה מתקרבת של מבנה משרד המשפטים" style={{ touchAction: 'none', cursor: 'grab' }}>
+          <svg ref={svgRef} width={W} height={H} role="group" aria-label="מפה מתקרבת של מבנה משרד המשפטים" style={{ touchAction: 'none', cursor: 'grab' }}>
             <defs>
               <radialGradient id="om-glow" cx="0.5" cy="0.4" r="0.6">
                 <stop offset="0" stopColor="#fff" stopOpacity="0.9" />

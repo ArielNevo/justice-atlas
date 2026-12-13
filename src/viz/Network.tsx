@@ -130,7 +130,7 @@ export default function Network({
 
   return (
     <div className="viz" ref={ref}>
-      <svg width={layout.W} height={layout.H} role="img" aria-label={ariaLabel} onClick={() => onSelect?.(null)}>
+      <svg width={layout.W} height={layout.H} role="group" aria-label={ariaLabel} onClick={() => onSelect?.(null)}>
         <g>
           {layout.sl.map((l, i) => {
             const a = l.source as SimNode;

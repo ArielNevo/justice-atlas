@@ -161,7 +161,7 @@ function Wheel({ wref, width, selected, onSelect }: { wref: React.RefObject<HTML
               tabIndex={0}
               role="button"
               aria-pressed={focus === r.id}
-              aria-label={`${r.name}: ${(idx.unitsByRight.get(r.id) ?? []).length} יחידות`}
+              aria-label={`${r.short}. ${r.name}: ${(idx.unitsByRight.get(r.id) ?? []).length} יחידות`}
               onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onSelect(focus === r.id ? null : r.id, 'right'))}
             >
               <circle r={big ? 30 : sel ? 25 : 22} fill={r.color} stroke="#fff" strokeWidth={sel ? 3 : 2} />

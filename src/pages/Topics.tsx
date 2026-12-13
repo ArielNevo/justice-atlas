@@ -1,3 +1,4 @@
+import { ink } from '../lib/ink';
 import { LensHead } from '../components/Depth';
 import { useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
@@ -100,7 +101,7 @@ export default function Topics() {
         <div ref={ref} style={{ display: 'grid', gap: 28 }}>
           {byDomain.map(({ d, topics }) => (
             <section key={d.id}>
-              <h2 style={{ fontSize: '1.4rem', color: d.color, marginBottom: 12 }}>{d.name}</h2>
+              <h2 style={{ fontSize: '1.4rem', color: ink(d.color), marginBottom: 12 }}>{d.name}</h2>
               <div className="grid auto">
                 {topics.map((x) => {
                   const units = idx.unitsByTopic.get(x.id) ?? [];

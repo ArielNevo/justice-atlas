@@ -1,3 +1,4 @@
+import { ink } from '../lib/ink';
 import { Term } from '../components/Depth';
 import { big, millions } from '../lib/hebrew';
 import { LensHead } from '../components/Depth';
@@ -70,7 +71,7 @@ export default function Overview() {
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))' }}>
         {groups.map(({ g, units, staff, reported, services, tasks }) => (
           <Link key={g.id} to={'/units?group=' + g.id} className="card" style={{ borderTop: `5px solid ${g.color}` }}>
-            <h3 style={{ color: g.color }}>{g.name}</h3>
+            <h3 style={{ color: ink(g.color) }}>{g.name}</h3>
             <p className="small muted" style={{ margin: '6px 0 12px', minHeight: 66 }}>
               {g.description}
             </p>

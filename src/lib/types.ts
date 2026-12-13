@@ -324,6 +324,16 @@ export interface Manager {
   /** סיים/ה את התפקיד */
   former?: boolean;
 }
+/** תחום בכניסה הראשונה לעמוד היחידות */
+export interface UnitArea {
+  id: string;
+  art: string;
+  name: string;
+  lead: string;
+  meet: string;
+  meetLabel?: string;
+  units: string[];
+}
 export interface PeopleGroup {
   id: string;
   name: string;
@@ -356,6 +366,7 @@ export interface Story {
   org: OrgNode;
   managers: Manager[];
   peopleGroups: PeopleGroup[];
+  areas: UnitArea[];
   cdo: { title: string; lead: string; pillars: CdoPillar[]; entries: CdoEntry[] };
 }
 

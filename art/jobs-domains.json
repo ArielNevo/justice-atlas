@@ -1,0 +1,50 @@
+[
+ {
+  "name": "legal",
+  "out": "art/out/domains/legal.png",
+  "prompt_file": "art/prompts/domains/legal.txt",
+  "refs": []
+ },
+ {
+  "name": "business",
+  "out": "art/out/domains/business.png",
+  "prompt_file": "art/prompts/domains/business.txt",
+  "refs": []
+ },
+ {
+  "name": "social",
+  "out": "art/out/domains/social.png",
+  "prompt_file": "art/prompts/domains/social.txt",
+  "refs": []
+ },
+ {
+  "name": "aid",
+  "out": "art/out/domains/aid.png",
+  "prompt_file": "art/prompts/domains/aid.txt",
+  "refs": []
+ },
+ {
+  "name": "justice",
+  "out": "art/out/domains/justice.png",
+  "prompt_file": "art/prompts/domains/justice.txt",
+  "refs": []
+ },
+ {
+  "name": "complaints",
+  "out": "art/out/domains/complaints.png",
+  "prompt_file": "art/prompts/domains/complaints.txt",
+  "refs": []
+ },
+ {
+  "name": "courts",
+  "out": "art/out/domains/courts.png",
+  "prompt_file": "art/prompts/domains/courts.txt",
+  "refs": []
+ },
+ {
+  "name": "staff",
+  "out": "art/out/domains/staff.png",
+  "prompt_file": "art/prompts/domains/staff.txt",
+  "refs": []
+ }
+]

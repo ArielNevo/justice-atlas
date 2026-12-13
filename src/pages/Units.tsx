@@ -1,20 +1,22 @@
 import { LensHead } from '../components/Depth';
 import * as d3 from 'd3';
 import { useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Empty, HowToRead, Legend, Seg, SourceNote, TopicChip, VizActions } from '../components/ui';
 import { NextSteps, ViewBy } from '../components/Depth';
 import { metricById, UNIT_METRICS, useAtlas, type Index } from '../lib/data';
 import { fmt, fmtPct } from '../lib/format';
 import { useDocTitle, useQueryState } from '../lib/hooks';
 import type { Unit } from '../lib/types';
+import UnitAreas from '../components/UnitAreas';
 import Hierarchy from '../viz/Hierarchy';
 import Network, { type NetLink, type NetNode } from '../viz/Network';
 
-type View = 'treemap' | 'pack' | 'tree' | 'network' | 'table';
+type View = 'areas' | 'treemap' | 'pack' | 'tree' | 'network' | 'table';
 type ColorBy = 'group' | 'completeness';
 
 const VIEWS: { id: View; label: string }[] = [
+  { id: 'areas', label: 'תחומים' },
   { id: 'treemap', label: 'מפת עץ' },
   { id: 'pack', label: 'עיגולים' },
   { id: 'tree', label: 'היררכיה' },
@@ -77,13 +79,17 @@ export default function Units() {
   const idx = useAtlas();
   const { atlas } = idx;
   const navigate = useNavigate();
-  const [view, setView] = useQueryState('view', 'treemap');
+  const [viewQ, setView] = useQueryState('view', '');
+  const [area, setArea] = useQueryState('area', '');
   const [metric, setMetric] = useQueryState('metric', 'staff');
   const [colorBy, setColorBy] = useQueryState('color', 'group');
   const [groupF, setGroupF] = useQueryState('group', '');
   const [topicF, setTopicF] = useQueryState('topic', '');
   const [sel, setSel] = useQueryState('sel', '');
   const [sort, setSort] = useState<{ key: string; dir: 1 | -1 }>({ key: metric, dir: -1 });
+  // בלי תצוגה בכתובת נפתחים התחומים. קישור עם מדד, סינון או יחידה נבחרת מוביל ישר לתרשים.
+  const [params] = useSearchParams();
+  const view = viewQ || (['metric', 'group', 'topic', 'sel', 'color'].some((k) => params.has(k)) ? 'treemap' : 'areas');
   const vizRef = useRef<HTMLDivElement>(null);
 
   const m = metricById(metric);
@@ -142,10 +148,24 @@ export default function Units() {
 
   return (
     <div className="wrap page">
-      <LensHead path="/units" lede={`${atlas.units.length} יחידות ב-${atlas.groups.length} קבוצות. בחרו תצוגה ומדד, סננו לפי קבוצה או נושא, ולחצו על יחידה כדי לראות את פרטיה.`}>
+      <LensHead
+        path="/units"
+        conclusion={view === 'areas' ? null : undefined}
+        lede={view === 'areas' ? `המשרד בנוי מ-${atlas.story.areas.length} תחומים. בחרו תחום כדי לראות מה עושים בו, ומה התפקיד של כל יחידה.` : `${atlas.units.length} יחידות ב-${atlas.groups.length} קבוצות. בחרו תצוגה ומדד, סננו לפי קבוצה או נושא, ולחצו על יחידה כדי לראות את פרטיה.`}
+      >
         <ViewBy current="units" />
       </LensHead>
 
+      {view === 'areas' && (
+        <>
+          <div className="toolbar">
+            <Seg label="תצוגה" value={view as View} onChange={(v) => setView(v)} options={VIEWS} />
+          </div>
+          <UnitAreas open={area} onOpen={setArea} />
+        </>
+      )}
+      {view !== 'areas' && (
+      <>
       <div className="toolbar">
         <Seg label="תצוגה" value={view as View} onChange={(v) => setView(v)} options={VIEWS} />
         {view !== 'table' && (
@@ -310,6 +330,8 @@ export default function Units() {
           )}
         </aside>
       </div>
+      </>
+      )}
       <NextSteps path="/units" />
     </div>
   );

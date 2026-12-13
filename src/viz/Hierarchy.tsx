@@ -213,7 +213,7 @@ export default function Hierarchy({ mode, leaves, groups, rootLabel, height = 56
 
   return (
     <div className="viz" ref={ref}>
-      <svg width={W} height={H} role="img" aria-label={ariaLabel}>
+      <svg width={W} height={H} role="group" aria-label={ariaLabel}>
         {body}
       </svg>
       {tip.node}

@@ -5,7 +5,8 @@ import { useAtlas } from '../lib/data';
 import { fmt } from '../lib/format';
 import { useDocTitle } from '../lib/hooks';
 import MiniViz from '../viz/MiniViz';
-import RightsWheel from '../viz/RightsWheel';
+import RightsGallery from '../components/RightsGallery';
+import GuideBot from '../components/GuideBot';
 import Art, { AI_ART_NOTE } from '../components/Art';
 import { InsightCard, Term } from '../components/Depth';
 import { usePerspective, P_ICON } from '../lib/perspective';
@@ -58,15 +59,13 @@ export default function Home() {
                 בחרו מאיפה להתחיל
               </a>
             </div>
-            <p className="small desktop-only" style={{ color: 'rgba(255,255,255,0.6)', marginTop: 26 }}>
+            <GuideBot />
+            <p className="small desktop-only" style={{ color: 'rgba(255,255,255,0.72)', marginTop: 26 }}>
               טיפ: לחצו <kbd style={{ background: 'rgba(255,255,255,0.12)', borderRadius: 4, padding: '0 6px' }}>/</kbd> כדי לחפש יחידה, אדם, שירות או נושא.
             </p>
           </div>
-          <div className="hero-wheel">
-            <p className="hw-title">
-              {atlas.story.rights.length} זכויות שהמשרד שומר עליהן · <Link to="/rights">לסיפור המלא</Link>
-            </p>
-            <RightsWheel selected={null} onSelect={(id) => id && navigate('/rights?r=' + id)} />
+          <div className="hero-rights">
+            <RightsGallery />
           </div>
         </div>
       </section>

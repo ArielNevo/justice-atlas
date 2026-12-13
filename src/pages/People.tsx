@@ -70,7 +70,7 @@ export default function People() {
     const nq = norm(q);
     const byN = new Map(managers.map((m) => [m.n, m]));
     const fits = (m: Manager) => {
-      if (m === ariel) return !!(nq && norm(`${m.name} ${m.role}`).includes(nq));
+      if (m === ariel) return false; // מופיע בסוף העמוד, כמי שהכין את האתר
       const u = m.unit ? idx.unit.get(m.unit) : null;
       if (r && !u?.story?.rights.includes(r)) return false;
       return !nq || norm(`${m.name ?? ''} ${m.role ?? ''} ${m.unitName} ${u?.name ?? ''}`).includes(nq);
@@ -111,20 +111,6 @@ export default function People() {
         <p className="ai-note-fixed" role="note">
           <Icon name="sparkle" /> הדיוקנאות הם איורים שנוצרו בבינה מלאכותית, על בסיס תמונות ממקורות פומביים או תמונות שנמסרו לעורכי האטלס.
         </p>
-        {ariel && !q && !r && (
-          <div className="featured-row">
-            <PersonCard m={ariel} featured />
-            <div className="featured-text card pad-l">
-              <div className="kicker">נתונים ובינה מלאכותית</div>
-              <h2>{ariel.name}</h2>
-              <p>{ariel.role}. {ariel.note}</p>
-              <div className="row gap-s flexwrap">
-                <Link to="/data-ai" className="btn primary">לכיווני הפעולה</Link>
-                <Link to={'/person/' + ariel.n} className="btn">לדף האישי</Link>
-              </div>
-            </div>
-          </div>
-        )}
         <div className="filters" role="search">
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="חיפוש לפי שם, תפקיד או יחידה" aria-label="חיפוש מנהלים" />
           <div className="chips">
@@ -148,7 +134,7 @@ export default function People() {
             ))}
           </nav>
         )}
-        {groups.length === 0 && (
+        {groups.length === 0 && !(ariel && q && norm(`${ariel.name} ${ariel.role}`).includes(norm(q))) && (
           <div className="empty card pad-l">לא נמצאו אנשים שמתאימים לחיפוש. נסו מילה אחרת או הסירו את סינון הזכות.</div>
         )}
         {groups.map((g) => (
@@ -168,6 +154,22 @@ export default function People() {
             ))}
           </section>
         ))}
+        {ariel && !r && (!q || norm(`${ariel.name} ${ariel.role}`).includes(norm(q))) && (
+          <section className="people-group" aria-labelledby="people-maker">
+            <h2 id="people-maker">מי הכין את האתר</h2>
+            <div className="featured-row">
+              <PersonCard m={ariel} featured />
+              <div className="featured-text card pad-l">
+                <p className="maker-line">את האתר הכין {ariel.name}, {ariel.role}.</p>
+                <p>{ariel.note}</p>
+                <div className="row gap-s flexwrap">
+                  <Link to={'/person/' + ariel.n} className="btn primary">לדף האישי</Link>
+                  <Link to="/data-ai" className="btn">נתונים ובינה מלאכותית במשרד</Link>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
         <NextSteps path="/people" />
         <div className="card pad-l small muted" style={{ marginTop: 28 }}>
           <b>על המידע והדיוקנאות.</b> השמות, התפקידים ומועדי המינוי לקוחים מגיליון "מנהלי יחידות" שבתיקיית הפרויקט (תאריך חתך: 10 בדצמבר 2026), שנאסף ממקורות פומביים, ונבדקו שוב ב-12 בדצמבר 2026 מול האתר הממשלתי. המשנים ופרקליטי המחוז נאספו ב-13 בדצמבר 2026 מעמודי היחידות ומהודעות המינוי. מועד שמסומן הוא מועד הפרסום או הבחירה שאותר, ולא בהכרח מועד הכניסה לתפקיד. הדיוקנאות הם ציורים שנוצרו בבינה מלאכותית (ChatGPT) על בסיס תמונות מקור, והקרדיט לכל תמונה מופיע בדף האישי, בשלב "לחקור".

@@ -97,7 +97,7 @@ export function Scatter({ points, xLabel, yLabel, logX = false, height = 460, re
   const xt = logX ? (x as d3.ScaleLogarithmic<number, number>).ticks(5).filter((t) => [1, 10, 100, 1e3, 1e4, 1e5, 1e6, 1e7].includes(t)) : x.ticks(6);
   return (
     <div className="viz" ref={ref}>
-      <svg width={W} height={H} role="img" aria-label={ariaLabel}>
+      <svg width={W} height={H} role="group" aria-label={ariaLabel}>
         {y.ticks(6).map((t) => (
           <g key={'y' + t}>
             <line x1={m.l} x2={W - m.r} y1={y(t)} y2={y(t)} stroke="#e6dfcf" />
@@ -174,7 +174,7 @@ export function Slope({ rows, height = 520, aLabel = '2024', bLabel = '2025', on
   const focus = hover ?? selected;
   return (
     <div className="viz" ref={ref}>
-      <svg width={W} height={H} role="img" aria-label={ariaLabel}>
+      <svg width={W} height={H} role="group" aria-label={ariaLabel}>
         {y.ticks(6).map((t) => (
           <g key={t}>
             <line x1={xb} x2={xa} y1={y(t)} y2={y(t)} stroke={t === 100 ? '#102A43' : '#e6dfcf'} strokeDasharray={t === 100 ? '4 4' : undefined} />
@@ -304,7 +304,7 @@ export function Sankey({ left, right, flows, height = 560, ariaLabel }: { left: 
   const path = sankeyLinkHorizontal();
   return (
     <div className="viz" ref={ref}>
-      <svg width={W} height={H} role="img" aria-label={ariaLabel}>
+      <svg width={W} height={H} role="group" aria-label={ariaLabel}>
         <g transform={`translate(${W},0) scale(-1,1)`}>
           {(graph.links as GL[]).map((l, i) => {
             const s = l.source as GN;

@@ -852,8 +852,7 @@ button.chip .right-badge {
 .person-unit {
   font-size: 0.78rem;
   font-weight: 800;
-  color: var(--rc);
-  filter: brightness(0.78);
+  color: color-mix(in srgb, var(--rc) 45%, #102a43);
   letter-spacing: 0.02em;
 }
 .person h3 {
@@ -1618,4 +1617,11 @@ button.chip .right-badge {
   .agent-stage {
     aspect-ratio: 4 / 3;
   }
+}
+
+.maker-line {
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  line-height: 1.4;
+  margin: 0;
 }

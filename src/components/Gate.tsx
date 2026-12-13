@@ -139,7 +139,7 @@ export default function Gate({ onUnlock }: { onUnlock: (a: Atlas) => void }) {
           </div>
         </form>
         <p className="small muted" style={{ margin: 0 }}>
-          אין לכם קוד? פנו ליחידת ה-CDO במשרד המשפטים.
+          אין לכם קוד? פנו ליחידת ה-CDO במשרד המשפטים. <a href={BASE + 'accessibility.html'}>הצהרת נגישות</a>
         </p>
         <div className="gate-logos">
           <img src={BASE + 'brand/cdo.png'} alt="יחידת ה-CDO, משרד המשפטים" height={56} />

@@ -485,8 +485,16 @@ managers.forEach((m) => m.orgId && !orgNode(m.orgId) && warn.push(`מנהל ${m.
 const peopleGroups = ST.PEOPLE_GROUPS.map((g) => ({
   id: g.id, name: g.name, lead: g.lead,
   parts: g.parts.map((p) => {
-    const cluster = p.cluster ? orgNode(p.cluster) : null;
+    const node = p.cluster ? orgNode(p.cluster) : null;
+    const cluster = node && { ...node };
     if (p.cluster && !cluster) throw new Error(`קבוצת אנשים: אשכול לא מוכר ${p.cluster}`);
+    if (p.swap) {
+      // סדר הצגה לפי בקשת בעל האתר: שתי יחידות מחליפות מקום ברשימת האנשים בלבד
+      const [i, j] = p.swap.map((id) => cluster.children.findIndex((c) => c.unit === id));
+      if (i < 0 || j < 0) throw new Error(`קבוצת אנשים: יחידה לא מוכרת בהחלפה ${p.swap}`);
+      cluster.children = cluster.children.slice();
+      [cluster.children[i], cluster.children[j]] = [cluster.children[j], cluster.children[i]];
+    }
     const people = cluster
       ? cluster.children.flatMap((c) => managers.filter((m) => (c.unit ? m.unit === c.unit : m.orgId === c.id)))
       : managers.filter((m) => m.unit === p.unit && (!p.level || (p.level === 'district') === (m.level === 'district')));
@@ -496,6 +504,15 @@ const peopleGroups = ST.PEOPLE_GROUPS.map((g) => ({
 {
   const seen = peopleGroups.flatMap((g) => g.parts.flatMap((p) => p.people));
   managers.forEach((m) => seen.filter((n) => n === m.n).length !== 1 && warn.push(`מנהל ${m.n}: צריך להופיע בדיוק בקבוצה אחת בעמוד האנשים`));
+}
+const areas = ST.UNIT_AREAS.map((a) => {
+  const n = orgNode(a.cluster);
+  if (!n) throw new Error(`תחום יחידות: אשכול לא מוכר ${a.cluster}`);
+  return { id: a.art, art: a.art, name: a.name || n.name, lead: a.lead, meet: a.meet, ...(a.meetLabel && { meetLabel: a.meetLabel }), units: n.children.filter((c) => c.unit).map((c) => c.unit) };
+});
+{
+  const seen = [...areas.flatMap((a) => a.units), ...org.children.filter((c) => c.independent && c.unit).map((c) => c.unit)];
+  units.forEach((u) => seen.filter((x) => x === u.id).length !== 1 && warn.push(`יחידה ${u.id}: צריכה להופיע בדיוק בתחום אחד`));
 }
 const inOrg = new Set();
 (function walk(n) { n.unit && n.kind === 'unit' && inOrg.add(n.unit); n.children.forEach(walk); })(org);
@@ -518,6 +535,7 @@ const story = {
   org,
   managers,
   peopleGroups,
+  areas,
   cdo: { title: ST.CDO.title, lead: ST.CDO.lead, pillars: ST.CDO.pillars.map(({ match, ...p }) => p), entries: cdoEntries },
 };
 
