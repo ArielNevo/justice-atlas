@@ -55,7 +55,7 @@ export function buildSearch(idx: Index) {
   add('לשונית', 'נתונים ובינה מלאכותית', 'כיווני הפעולה של יחידת ה-CDO', '/data-ai', st.cdo.lead + ' מדידה דאטה אנליטיקה בינה מלאכותית', 2);
   for (const f of idx.atlas.editorial.families) for (const l of [f.gate, ...f.lenses]) if (l) add('לשונית', l.q, `${f.name} · ${l.name}`, l.to, l.name, 1.8, [l.name]);
   for (const r of st.rights) add('זכות', r.name, r.promise, '/rights?r=' + r.id, r.how, 2.5);
-  for (const m of st.managers) if (m.name && !m.hidden) add('מנהל/ת', m.name, `${m.role ?? ''} · ${m.unit ? idx.unit.get(m.unit)?.short ?? m.unitName : m.unitName}`, '/person/' + m.n, `${m.unitName} ${m.unit ? idx.unit.get(m.unit)?.name ?? '' : ''} ${m.unit ? (syn[m.unit] ?? []).join(' ') : ''}`, 2.2);
+  for (const m of st.managers) if (m.name && !m.hidden) add('מנהל/ת', m.name, `${m.role ?? ''} · ${m.unit ? idx.unit.get(m.unit)?.short ?? m.unitName : m.unitName}`, '/person/' + m.n, `${m.unitName} ${m.unit ? idx.unit.get(m.unit)?.name ?? '' : ''} ${m.unit ? (syn[m.unit] ?? []).join(' ') : ''}`, 2.2, m.aka);
   for (const i of idx.atlas.insights) add('תובנה', i.title, i.text, '/insights#' + i.id, `${i.kicker} ${i.text}`, 1.5);
   for (const g of idx.atlas.editorial.glossary) add('מונח', g.term, g.definition, '/data#glossary', g.definition, 1.5, g.also);
   for (const e of st.cdo.entries) add('נתונים ו-AI', e.text.slice(0, 80), idx.unit.get(e.unit)?.short ?? '', '/data-ai', e.text, 1);

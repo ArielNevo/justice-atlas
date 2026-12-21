@@ -444,7 +444,8 @@ const managers = [
       status: m.status, verify: !!m.verify, hidden,
       portrait: !hidden && PORTRAITS.has(key) ? `people/${key}.webp` : null,
       photoCredit: hidden ? null : m.photoCredit, photoSource: hidden ? null : m.photoSource, source: hidden ? null : m.source,
-      ...(m.level && { level: m.level }), ...(m.orgId && { orgId: m.orgId }), ...(m.former && { former: true, note: m.note }),
+      ...(m.level && { level: m.level }), ...(m.orgId && { orgId: m.orgId }), ...(m.aka && { aka: m.aka }), ...(m.office && { office: m.office }),
+      ...(m.former && { former: true }), ...((m.former || !unitId) && m.note && { note: m.note }),
     };
   }),
   ...ST.EXTRA_MANAGERS.map((m) => ({ ...m, since: null, verify: false, hidden: false,
@@ -488,12 +489,11 @@ const peopleGroups = ST.PEOPLE_GROUPS.map((g) => ({
     const node = p.cluster ? orgNode(p.cluster) : null;
     const cluster = node && { ...node };
     if (p.cluster && !cluster) throw new Error(`קבוצת אנשים: אשכול לא מוכר ${p.cluster}`);
-    if (p.swap) {
-      // סדר הצגה לפי בקשת בעל האתר: שתי יחידות מחליפות מקום ברשימת האנשים בלבד
-      const [i, j] = p.swap.map((id) => cluster.children.findIndex((c) => c.unit === id));
-      if (i < 0 || j < 0) throw new Error(`קבוצת אנשים: יחידה לא מוכרת בהחלפה ${p.swap}`);
-      cluster.children = cluster.children.slice();
-      [cluster.children[i], cluster.children[j]] = [cluster.children[j], cluster.children[i]];
+    if (p.first) {
+      // מי שמוצגים ראשונים, לפי הסדר: יחידה מהאשכול, או תפקיד שנמצא במקום אחר במבנה
+      const top = p.first.map((id) => cluster.children.find((c) => c.unit === id) || orgNode(id));
+      if (top.some((c) => !c)) throw new Error(`קבוצת אנשים: ראשונים לא מוכרים ${p.first}`);
+      cluster.children = [...top, ...cluster.children.filter((c) => !top.includes(c))];
     }
     const people = cluster
       ? cluster.children.flatMap((c) => managers.filter((m) => (c.unit ? m.unit === c.unit : m.orgId === c.id)))

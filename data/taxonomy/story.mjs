@@ -122,6 +122,8 @@ export const ORG = {
     { id: 'dg', name: 'המנהל הכללי', kind: 'branch',
       note: 'אחראי על כל יחידות המשרד, כולל ייעוץ וחקיקה ופרקליטות המדינה.',
       children: [
+        { id: 'deputy-dg', name: 'המשנה למנהל הכללי', kind: 'role', glyph: 'landmark', rights: ['enablers'],
+          note: 'תפקיד בהנהלת המשרד, ישירות מתחת למנהל הכללי (לפי תרשים המבנה בדוח השנתי).' },
         { id: 'ag', name: 'ייעוץ, חקיקה ופרקליטות', kind: 'cluster',
           note: 'חלק מהמשרד, באחריות המנהל הכללי. מבחינה מקצועית בראש המערך עומדת היועצת המשפטית לממשלה.',
           children: [
@@ -183,13 +185,15 @@ export const MANAGER_UNIT = {
   45: 'state-attorney', 46: 'state-attorney', 47: 'state-attorney', 48: 'state-attorney', 49: 'state-attorney', 50: 'state-attorney',
   51: 'state-attorney', 52: 'state-attorney', 53: 'state-attorney', 54: 'state-attorney', 55: 'state-attorney', 56: 'state-attorney',
   57: 'state-attorney', 58: 'state-attorney', 59: 'state-attorney', 60: 'state-attorney',
+  // מנהלי אגפים בתוך יחידה
+  66: 'procurement',
   // המשנים ליועצת המשפטית לממשלה
   61: 'legislation', 62: 'legislation', 63: 'legislation', 64: 'legislation',
 };
 
 /** סדר ההצגה בעמוד האנשים: קבוצות לפי סוג היחידה. כל חלק מפנה לאשכול במבנה הארגוני או ליחידה. */
 export const PEOPLE_GROUPS = [
-  { id: 'staff', name: 'המטה', lead: 'הסמנכ״לים וראשי האגפים שמנהלים את המשרד עצמו: אסטרטגיה, כספים, הון אנושי, רכש, דוברות וטכנולוגיה.', parts: [{ cluster: 'c-staff', swap: ['strategy', 'procurement'] }] },
+  { id: 'staff', name: 'המטה', lead: 'המשנה למנכ״ל, הסמנכ״לים וראשי האגפים שמנהלים את המשרד עצמו: אסטרטגיה, כספים, הון אנושי, רכש, דוברות וטכנולוגיה.', parts: [{ cluster: 'c-staff', first: ['deputy-dg', 'strategy', 'hr-division', 'legal-advisor', 'procurement'] }] },
   { id: 'counsel', name: 'ייעוץ וחקיקה', lead: 'המשנים ליועצת המשפטית לממשלה, לפי תחומי המשפט שבאחריותם.', parts: [{ unit: 'legislation' }] },
   { id: 'prosecution', name: 'פרקליטות המדינה', lead: 'פרקליט המדינה, המשנים שלו ופרקליטי המחוז.', parts: [
     { unit: 'state-attorney', level: 'head', name: 'פרקליט המדינה והמשנים' },

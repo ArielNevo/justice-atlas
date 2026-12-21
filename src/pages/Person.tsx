@@ -6,7 +6,58 @@ import { VaultImg } from '../components/Vault';
 import { useAtlas } from '../lib/data';
 import { big, isSelection, pct0 } from '../lib/hebrew';
 import { useDocTitle } from '../lib/hooks';
+import type { Manager } from '../lib/types';
 import NotFound from './NotFound';
+
+/** מקור המינוי נשמר כטקסט; כתובות בתוכו הופכות לקישורים */
+function Linkify({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(https?:\/\/[^\s;,]+)/).map((p, i) =>
+        /^https?:/.test(p) ? (
+          <a key={i} href={p} target="_blank" rel="noreferrer" style={{ overflowWrap: 'anywhere' }}>
+            {p.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
+          </a>
+        ) : (
+          p
+        ),
+      )}
+    </>
+  );
+}
+
+/** אגף בתוך יחידה: מה הוא עושה והמספרים שפורסמו עליו */
+function Office({ m }: { m: Manager }) {
+  const o = m.office!;
+  const src = m.source ? (
+    <p className="tiny muted" style={{ marginTop: 14 }}>
+      המקור: <a href={m.source} target="_blank" rel="noreferrer">{o.sourceLabel}</a>. {o.sourceNote}
+    </p>
+  ) : null;
+  return (
+    <div className="grid g2">
+      <div className="card pad-l">
+        <h3>מה האגף עושה</h3>
+        <p>{o.text}</p>
+        <ul className="small">
+          {o.points.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+      </div>
+      <div className="card pad-l">
+        <h3>האגף במספרים</h3>
+        {o.figures.map((f) => (
+          <p key={f.label} className="pp-num">
+            <b>{f.value}</b>
+            <span>{f.label}</span>
+          </p>
+        ))}
+        {src}
+      </div>
+    </div>
+  );
+}
 
 /** דף אדם: מי מוביל, מה הוא שומר, ולאן ממשיכים. דלת שנייה לאותו דף יחידה. */
 export default function Person() {
@@ -20,7 +71,9 @@ export default function Person() {
   const rights = isCdo ? [] : u?.story?.rights ?? [];
   const h = !isCdo ? u?.highlight : null;
   const hs = h?.service ? idx.service.get(h.service) : undefined;
-  const guard = isCdo ? 'שומר שהמשרד יקבל החלטות על בסיס נתונים, וישתמש בבינה מלאכותית באחריות ולטובת האזרח.' : u?.story?.guard;
+  // תפקיד בלי יחידה באטלס (המשנה למנכ״ל): ההסבר בא ממפת המבנה
+  const post = !u ? idx.atlas.story.org.children.flatMap((b) => b.children).find((c) => c.id === m.orgId) : null;
+  const guard = isCdo ? 'שומר שהמשרד יקבל החלטות על בסיס נתונים, וישתמש בבינה מלאכותית באחריות ולטובת האזרח.' : m.office?.lead ?? u?.story?.guard ?? post?.note;
 
   return (
     <div className="wrap page person-page">
@@ -30,12 +83,12 @@ export default function Person() {
           {m.portrait ? (
             <VaultImg path={m.portrait} alt={`דיוקן מצויר של ${m.name}`} />
           ) : (
-            <span className="pp-emblem">{u ? <UnitEmblem unit={u} size={120} /> : <EmblemMark glyph="spark" color="#8C6BB1" size={120} />}</span>
+            <span className="pp-emblem">{u ? <UnitEmblem unit={u} size={120} /> : <EmblemMark glyph={isCdo ? 'spark' : 'landmark'} color="#8C6BB1" size={120} />}</span>
           )}
           {m.portrait && <span className="pp-ai">איור שנוצר בבינה מלאכותית</span>}
         </div>
         <div className="pp-text">
-          <div className="kicker">{isCdo ? 'יחידת ה-CDO: נתונים ובינה מלאכותית' : m.level === 'district' ? m.unitName : u?.short ?? m.unitName}</div>
+          <div className="kicker">{isCdo ? 'יחידת ה-CDO: נתונים ובינה מלאכותית' : m.level === 'district' || m.office ? m.unitName : u?.short ?? m.unitName}</div>
           <h1>{m.name}</h1>
           <p className="person-role">
             {m.role} {m.former && <span className="tag warn">פרש לאחרונה</span>}
@@ -67,12 +120,12 @@ export default function Person() {
       </div>
 
       <Layered
-        label2="להעמיק: תחומי האחריות"
+        label2={post ? 'להעמיק: תפקיד ורקע' : 'להעמיק: תחומי האחריות'}
         label3="לחקור: מקורות"
-        level2={
+        level2={m.office ? <Office m={m} /> : (
           <div className="grid g2">
             <div className="card pad-l">
-              <h3>{m.level ? 'תחומי האחריות של היחידה' : 'תחומי האחריות'}</h3>
+              <h3>{post ? 'תפקיד ורקע' : m.level ? 'תחומי האחריות של היחידה' : 'תחומי האחריות'}</h3>
               {isCdo ? (
                 <ul>
                   {idx.atlas.story.cdo.pillars.map((p) => (
@@ -81,6 +134,8 @@ export default function Person() {
                     </li>
                   ))}
                 </ul>
+              ) : post ? (
+                <p>{m.note}</p>
               ) : u ? (
                 <>
                   <p>
@@ -98,7 +153,7 @@ export default function Person() {
                 <p className="muted">לא נמצא שיוך ליחידה.</p>
               )}
             </div>
-            <div className="card pad-l">
+            {u && <div className="card pad-l">
               <h3>היחידה במספר אחד</h3>
               {h && h.rule !== 'staff' ? (
                 <p className="pp-num">
@@ -123,9 +178,9 @@ export default function Person() {
                   </div>
                 </>
               )}
-            </div>
+            </div>}
           </div>
-        }
+        )}
         level3={
           <div className="card pad-l small">
             <dl className="kv">
@@ -140,7 +195,7 @@ export default function Person() {
               {m.source && (
                 <>
                   <dt>מקור המינוי</dt>
-                  <dd>{m.source}</dd>
+                  <dd><Linkify text={m.source} /></dd>
                 </>
               )}
               {m.photoCredit && (
